@@ -1,6 +1,6 @@
 // Service worker sederhana: menyimpan tampilan pembuka agar aplikasi cepat terbuka.
 // Data kasir tetap diambil langsung dari Google (tidak disimpan di sini).
-const CACHE = 'msns-v1';
+const CACHE = 'msns-v2';
 const FILES = ['./', './index.html', './download.html', './logo.png', './icon-192.png', './favicon.png', './manifest.json'];
 
 self.addEventListener('install', e => {

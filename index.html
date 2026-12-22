@@ -45,6 +45,8 @@
   #slow{display:none;margin-top:22px}
   #slow a{display:inline-block;padding:12px 24px;border-radius:999px;font-weight:700;text-decoration:none;color:#1a0d04;background:linear-gradient(135deg,#f59e0b,#ea580c)}
   #slow small{display:block;margin-top:10px;color:#7a6a58;font-size:12px}
+  #bt{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9;background:#1f150e;border:1px solid #4d3522;color:#fbf1e1;padding:10px 18px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.5);display:none;max-width:92vw;text-align:center}
+  #bt.ok{border-color:#4ade80;color:#4ade80}#bt.err{border-color:#f87171;color:#f87171}
 </style>
 </head>
 <body>
@@ -58,6 +60,7 @@
     </div>
   </div>
 
+  <div id="bt"></div>
   <iframe id="app" title="MSNS ANGKRINGAN Kasir"
           allow="web-share; clipboard-write; bluetooth; fullscreen"
           referrerpolicy="no-referrer-when-downgrade"></iframe>
@@ -71,6 +74,70 @@
   frame.addEventListener('load', function () { setTimeout(function () { cover.className = 'out'; }, 300); });
   setTimeout(function () { document.getElementById('slow').style.display = 'block'; }, 12000);
   frame.src = APP_URL;
+
+
+  /* ===== Cetak langsung ke printer thermal Bluetooth (BLE, ESC/POS) =====
+     Tombol "Cetak Bluetooth" di kasir mengirim data struk ke halaman ini. */
+  var SVC = ['000018f0-0000-1000-8000-00805f9b34fb','e7810a71-73ae-499d-8c15-faa9aef0c3f2','49535343-fe7d-4ae5-8fa9-9fafd205e455',
+             '0000ff00-0000-1000-8000-00805f9b34fb','0000ffe0-0000-1000-8000-00805f9b34fb','0000fee7-0000-1000-8000-00805f9b34fb',
+             '0000ae30-0000-1000-8000-00805f9b34fb','0000af30-0000-1000-8000-00805f9b34fb','0000ff12-0000-1000-8000-00805f9b34fb'];
+  var BT = { device: null, ch: null };
+  var IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var btEl = document.getElementById('bt'), btTimer;
+  function status(msg, cls, keep) {
+    btEl.textContent = msg; btEl.className = cls || ''; btEl.style.display = 'block';
+    clearTimeout(btTimer); if (!keep) btTimer = setTimeout(function () { btEl.style.display = 'none'; }, 3500);
+  }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  async function getChar() {
+    if (BT.ch && BT.device && BT.device.gatt.connected) return BT.ch;
+    if (!BT.device) {
+      BT.device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: SVC });
+      BT.device.addEventListener('gattserverdisconnected', function () { BT.ch = null; });
+    }
+    status('Menyambungkan ke ' + (BT.device.name || 'printer') + '…', '', true);
+    var server = await BT.device.gatt.connect();
+    var services = await server.getPrimaryServices();
+    for (var i = 0; i < services.length; i++) {
+      var chs = await services[i].getCharacteristics();
+      for (var j = 0; j < chs.length; j++) {
+        if (chs[j].properties.write || chs[j].properties.writeWithoutResponse) { BT.ch = chs[j]; return BT.ch; }
+      }
+    }
+    throw new Error('NOT_PRINTER');
+  }
+  async function sendBytes(bytes) {
+    var c = await getChar();
+    var withResp = !!c.properties.write, size = withResp ? 100 : 20;
+    status('Mencetak struk…', '', true);
+    for (var i = 0; i < bytes.length; i += size) {
+      var part = bytes.slice(i, i + size);
+      if (withResp) await c.writeValueWithResponse(part);
+      else { await c.writeValueWithoutResponse(part); await sleep(15); }
+    }
+  }
+  window.addEventListener('message', async function (e) {
+    var d = e.data || {};
+    if (d.type !== 'msns-print') return;
+    function reply(m) { m.type = 'msns-print-result'; m.id = d.id; try { e.source.postMessage(m, '*'); } catch (_) {} }
+    if (!navigator.bluetooth) {
+      var msg = IOS ? 'iPhone tidak mendukung Bluetooth dari web. Pakai tombol Bagikan.' : 'Browser ini tidak mendukung Bluetooth. Pakai Chrome, atau tombol RawBT.';
+      status(msg, 'err'); return reply({ ok: false, code: 'unsupported', error: msg });
+    }
+    try {
+      var bytes = new Uint8Array(d.data.length);
+      for (var k = 0; k < d.data.length; k++) bytes[k] = d.data.charCodeAt(k) & 255;
+      await sendBytes(bytes);
+      status('Struk tercetak ✓', 'ok'); reply({ ok: true });
+    } catch (err) {
+      var code = 'error', m;
+      if (err && err.name === 'NotFoundError') { code = 'cancel'; m = 'Pemilihan printer dibatalkan'; BT.device = null; }
+      else if (err && err.message === 'NOT_PRINTER') { m = 'Perangkat ini bukan printer BLE yang didukung. Coba printer lain atau tombol RawBT.'; BT.device = null; }
+      else if (err && err.name === 'SecurityError') { m = 'Izin Bluetooth ditolak. Ketuk Cetak Bluetooth sekali lagi.'; }
+      else { m = 'Gagal tersambung ke printer. Pastikan printer menyala & dekat, lalu coba lagi.'; BT.device = null; BT.ch = null; }
+      status(m, 'err'); reply({ ok: false, code: code, error: m });
+    }
+  });
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
