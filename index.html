@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MSNS ANGKRINGAN — Kasir</title>
 <meta name="description" content="Aplikasi kasir, stok & laporan pendapatan MSNS ANGKRINGAN.">
 
@@ -18,60 +18,62 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://msns-angkringan.github.io/og.jpg">
 
-<!-- Ikon tab & layar utama -->
+<!-- Aplikasi (bisa di-install ke HP / komputer) -->
+<link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b0705">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MSNS Kasir">
 
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
-  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fbf1e1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;
-    background:radial-gradient(circle at 50% 40%,#2a1208 0%,#0b0705 60%,#000 100%)}
-  img{width:min(340px,80vw);border-radius:18px;filter:drop-shadow(0 0 36px rgba(245,158,11,.5));animation:pulse 1.6s ease-in-out infinite}
+  html,body{height:100%;background:#0b0705;overflow:hidden}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fbf1e1;padding:env(safe-area-inset-top) 0 0}
+  #app{position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top);width:100%;height:calc(100% - env(safe-area-inset-top));border:0;display:block;background:#0b0705}
+  #cover{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;
+    background:radial-gradient(circle at 50% 40%,#2a1208 0%,#0b0705 60%,#000 100%);transition:opacity .4s}
+  #cover.out{opacity:0;pointer-events:none}
+  #cover img{width:min(320px,78vw);border-radius:18px;filter:drop-shadow(0 0 36px rgba(245,158,11,.5));animation:pulse 1.6s ease-in-out infinite}
   @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
-  p{margin-top:22px;color:#a8957f;font-size:15px}
-  .bar{width:180px;height:4px;border-radius:4px;background:#2a1c13;margin:16px auto 0;overflow:hidden}
+  #cover p{margin-top:20px;color:#a8957f;font-size:15px}
+  .bar{width:180px;height:4px;border-radius:4px;background:#2a1c13;margin:14px auto 0;overflow:hidden}
   .bar i{display:block;height:100%;width:40%;background:linear-gradient(90deg,#f59e0b,#ea580c);border-radius:4px;animation:load 1s ease-in-out infinite}
   @keyframes load{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
-  a.btn{display:inline-block;margin-top:24px;padding:13px 26px;border-radius:999px;font-weight:700;text-decoration:none;color:#1a0d04;background:linear-gradient(135deg,#f59e0b,#ea580c)}
-  .guide{max-width:380px;margin-top:22px;text-align:left;background:rgba(21,14,10,.9);border:1px solid #3a2819;border-radius:16px;padding:18px;line-height:1.6;font-size:14px}
-  .guide b{color:#fcd34d}
-  .hidden{display:none}
+  #slow{display:none;margin-top:22px}
+  #slow a{display:inline-block;padding:12px 24px;border-radius:999px;font-weight:700;text-decoration:none;color:#1a0d04;background:linear-gradient(135deg,#f59e0b,#ea580c)}
+  #slow small{display:block;margin-top:10px;color:#7a6a58;font-size:12px}
 </style>
 </head>
 <body>
-  <img src="logo.png" alt="MSNS ANGKRINGAN">
-
-  <div id="go">
+  <div id="cover">
+    <img src="logo.png" alt="MSNS ANGKRINGAN">
     <p>Membuka kasir…</p>
     <div class="bar"><i></i></div>
-    <a class="btn" id="btn" href="#">Buka Kasir</a>
+    <div id="slow">
+      <a id="direct" href="#" target="_top">Buka Kasir</a>
+      <small>Koneksi lambat? Ketuk untuk membuka langsung.</small>
+    </div>
   </div>
 
-  <!-- tampil di /?pasang : panduan pasang ikon di layar utama -->
-  <div id="install" class="hidden">
-    <div class="guide">
-      <b>Pasang ikon MSNS di layar utama</b><br><br>
-      <b>iPhone (Safari):</b> ketuk tombol Bagikan ⬆️ → <i>Tambah ke Layar Utama</i> → Tambah.<br><br>
-      <b>Android (Chrome):</b> ketuk menu ⋮ → <i>Tambahkan ke layar utama</i> / <i>Instal aplikasi</i>.
-    </div>
-    <a class="btn" id="btn2" href="#">Buka Kasir</a>
-  </div>
+  <iframe id="app" title="MSNS ANGKRINGAN Kasir"
+          allow="web-share; clipboard-write; bluetooth; fullscreen"
+          referrerpolicy="no-referrer-when-downgrade"></iframe>
 
 <script>
   // >>> Link web app Apps Script (ganti jika deployment Anda berubah)
   var APP_URL = 'https://script.google.com/macros/s/AKfycbxyi4X04yly2v4e1sOGq0dQxK751-nAKsoF5_uM4qGrMFAdbdsmBA65FQJFX0EZvaOu/exec';
 
-  document.getElementById('btn').href = APP_URL;
-  document.getElementById('btn2').href = APP_URL;
-  if (/[?&]pasang\b/.test(location.search)) {
-    document.getElementById('go').className = 'hidden';
-    document.getElementById('install').className = '';
-  } else {
-    setTimeout(function () { location.replace(APP_URL); }, 700);
+  var frame = document.getElementById('app'), cover = document.getElementById('cover');
+  document.getElementById('direct').href = APP_URL;
+  frame.addEventListener('load', function () { setTimeout(function () { cover.className = 'out'; }, 300); });
+  setTimeout(function () { document.getElementById('slow').style.display = 'block'; }, 12000);
+  frame.src = APP_URL;
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
 </script>
 </body>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download Aplikasi — MSNS ANGKRINGAN</title>
+<meta property="og:title" content="Download Aplikasi Kasir MSNS ANGKRINGAN">
+<meta property="og:description" content="Pasang aplikasi kasir MSNS ANGKRINGAN di HP atau komputer.">
+<meta property="og:image" content="https://msns-angkringan.github.io/og.jpg">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0b0705">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fbf1e1;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:32px 18px 48px;
+    background:radial-gradient(circle at 50% 18%,#2a1208 0%,#0b0705 55%,#000 100%)}
+  .logo{width:min(300px,74vw);border-radius:18px;filter:drop-shadow(0 0 34px rgba(245,158,11,.45))}
+  h1{margin-top:18px;font-size:24px;text-align:center}
+  .sub{color:#a8957f;margin-top:6px;text-align:center}
+  .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:min(360px,100%);margin-top:22px;padding:16px 22px;border:0;border-radius:16px;font:inherit;font-size:17px;font-weight:800;cursor:pointer;text-decoration:none;color:#1a0d04;background:linear-gradient(135deg,#f59e0b,#ea580c);box-shadow:0 10px 26px rgba(234,88,12,.4)}
+  .btn.ghost{background:#1d140e;color:#fbf1e1;border:1px solid #3a2819;box-shadow:none;font-size:15px;font-weight:600;margin-top:12px}
+  .card{width:min(420px,100%);margin-top:22px;background:rgba(21,14,10,.92);border:1px solid #3a2819;border-radius:18px;padding:18px 20px}
+  .card h2{font-size:16px;color:#fcd34d;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  ol{padding-left:20px;line-height:1.75;font-size:15px}
+  li b{color:#fcd34d}
+  .ok{display:none;margin-top:18px;color:#4ade80;font-weight:700;text-align:center}
+  .hide{display:none}
+</style>
+</head>
+<body>
+  <img class="logo" src="logo.png" alt="MSNS ANGKRINGAN">
+  <h1>Aplikasi Kasir MSNS</h1>
+  <p class="sub">Pasang di HP atau komputer, buka langsung dari ikon.</p>
+
+  <button class="btn hide" id="install">⬇️ Download Aplikasi</button>
+  <div class="ok" id="ok">✓ Aplikasi terpasang! Buka dari ikon MSNS Kasir.</div>
+  <a class="btn ghost" href="./">Buka di browser saja</a>
+
+  <div class="card" id="android">
+    <h2>🤖 Android (Chrome)</h2>
+    <ol>
+      <li>Ketuk tombol <b>Download Aplikasi</b> di atas, lalu <b>Instal</b>.</li>
+      <li>Jika tombol tidak muncul: ketuk menu <b>⋮</b> di pojok kanan atas → <b>Instal aplikasi</b> / <b>Tambahkan ke layar utama</b>.</li>
+      <li>Ikon <b>MSNS Kasir</b> muncul di layar utama.</li>
+    </ol>
+  </div>
+
+  <div class="card" id="ios">
+    <h2>🍎 iPhone / iPad (Safari)</h2>
+    <ol>
+      <li>Buka halaman ini di <b>Safari</b>.</li>
+      <li>Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas ⬆️).</li>
+      <li>Pilih <b>Tambah ke Layar Utama</b> → <b>Tambah</b>.</li>
+    </ol>
+  </div>
+
+  <div class="card" id="pc">
+    <h2>💻 Komputer (Chrome / Edge)</h2>
+    <ol>
+      <li>Klik tombol <b>Download Aplikasi</b>, atau ikon <b>⊕ Instal</b> di ujung kanan kolom alamat.</li>
+      <li>Aplikasi muncul di Start Menu / Desktop seperti program biasa.</li>
+    </ol>
+  </div>
+
+<script>
+  var ua = navigator.userAgent, isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), isAndroid = /Android/i.test(ua);
+  // tampilkan panduan yang sesuai perangkat paling atas
+  if (isIOS) document.body.insertBefore(document.getElementById('ios'), document.getElementById('android'));
+  if (!isIOS && !isAndroid) document.body.insertBefore(document.getElementById('pc'), document.getElementById('android'));
+
+  var deferred, btn = document.getElementById('install');
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; btn.className = 'btn'; });
+  btn.addEventListener('click', function () {
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.then(function () { deferred = null; btn.className = 'btn hide'; });
+  });
+  window.addEventListener('appinstalled', function () { btn.className = 'btn hide'; document.getElementById('ok').style.display = 'block'; });
+  if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) { document.getElementById('ok').style.display = 'block'; }
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+</script>
+</body>
+</html>
