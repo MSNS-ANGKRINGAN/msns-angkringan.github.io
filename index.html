@@ -127,6 +127,37 @@ table.tbl{width:100%;border-collapse:collapse}
 .top h1{font-size:20px;font-weight:700}
 .top h1 small{display:block;font-size:12px;font-weight:400;color:var(--mut)}
 .top-kpi{margin-left:auto;display:flex;gap:10px;align-items:center}
+/* ===== Buka / Tutup pesanan online ===== */
+.onbtn{display:flex;align-items:center;gap:8px;border-radius:12px;padding:8px 14px;font-weight:800;font-size:13px;border:1px solid var(--bd);background:var(--sf2);color:var(--txt);cursor:pointer;white-space:nowrap;font-family:inherit}
+.onbtn i{width:10px;height:10px;border-radius:50%;background:#6b7280;flex-shrink:0}
+.onbtn.open{border-color:rgba(74,222,128,.45);background:rgba(74,222,128,.1)}
+.onbtn.open i{background:#4ade80;box-shadow:0 0 0 4px rgba(74,222,128,.2);animation:onpulse 1.6s infinite}
+.onbtn.close{border-color:rgba(248,113,113,.45);background:rgba(248,113,113,.1)}
+.onbtn.close i{background:#f87171}
+.onbtn small{font-weight:600;color:var(--mut);font-size:11px}
+@keyframes onpulse{50%{box-shadow:0 0 0 7px rgba(74,222,128,0)}}
+.onstrip{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding:12px 14px;border-radius:16px;border:1px solid var(--bd);background:var(--sf2)}
+.onstrip .tx{flex:1;min-width:180px;font-size:13px;color:var(--mut)}
+.onstrip .tx b{display:block;font-size:16px;color:var(--txt)}
+.bigseg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 16px}
+.bigseg button{padding:16px 10px;border-radius:16px;font-weight:900;font-size:17px;border:2px solid var(--bd);background:var(--sf2);color:var(--mut);font-family:inherit;cursor:pointer}
+.bigseg button small{display:block;font-size:12px;font-weight:600;margin-top:2px}
+.bigseg .b-open.active{background:rgba(74,222,128,.14);border-color:#4ade80;color:#4ade80}
+.bigseg .b-close.active{background:rgba(248,113,113,.14);border-color:#f87171;color:#f87171}
+.oset{border-top:1px solid var(--bd);padding-top:14px;margin-top:4px}
+.oset h4{font-size:14px;margin-bottom:8px}
+.orow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}
+.orow label{font-size:13px;color:var(--mut)}
+.orow input[type=time]{width:130px;padding:9px 10px}
+.tog{position:relative;width:50px;height:28px;border-radius:999px;background:#3a2a1e;border:none;cursor:pointer;flex-shrink:0;transition:.15s}
+.tog::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.15s}
+.tog.on{background:#16a34a}.tog.on::after{left:25px}
+.ostat{font-size:13px;margin:6px 0 14px;padding:10px 12px;border-radius:12px;background:#100a07;border:1px solid var(--bd);color:var(--mut)}
+.ostat b{color:var(--txt)}
+.qty-step{display:inline-flex;align-items:center;gap:4px}
+.qty-step button{width:30px;height:34px;border-radius:9px;background:var(--sf3);color:var(--txt);font-weight:800;font-size:16px;border:1px solid var(--bd);cursor:pointer}
+@media (max-width:900px){ .onbtn small{display:none} }
+
 .kchip{background:var(--sf2);border:1px solid var(--bd);border-radius:12px;padding:6px 14px;font-size:11px;color:var(--mut)}
 .kchip b{display:block;font-size:15px;color:var(--gold)}
 .page{flex:1;min-height:0;display:none}
@@ -184,7 +215,7 @@ table.tbl{width:100%;border-collapse:collapse}
 /* ---------- stok ---------- */
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
 .hint{color:var(--mut);font-size:13px;margin:-4px 0 14px}
-.stok-in{width:110px;text-align:center;padding:9px}
+.stok-in{width:80px;text-align:center;padding:9px}
 .prev{font-weight:700;white-space:nowrap}
 .prev.up{color:var(--good)}.prev.down{color:var(--warn)}.prev.bad{color:var(--crit)}
 .savebar{position:sticky;bottom:0;margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:rgba(21,14,10,.96);border:1px solid var(--bd);border-radius:14px;padding:12px;backdrop-filter:blur(8px)}
@@ -231,6 +262,18 @@ table.tbl{width:100%;border-collapse:collapse}
 
 /* ---------- riwayat ---------- */
 .rw-sum{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.fbc{background:linear-gradient(180deg,#22170f,#170f0b);border:1px solid var(--bd);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.fbc.new{border-color:rgba(245,158,11,.6)}
+.fbc .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.fbc .hd b{color:var(--txt);font-size:15px}
+.fbc .st{color:#fbbf24;letter-spacing:1px}
+.fbc .blk{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.fbc .blk small{display:block;font-size:11px;font-weight:800;letter-spacing:.5px;margin-bottom:2px}
+.fbc .sr{background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.25)}.fbc .sr small{color:var(--good)}
+.fbc .kr{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.25)}.fbc .kr small{color:var(--crit)}
+.pill.onl{background:rgba(56,189,248,.14);color:#7dd3fc}
+.ocard.onl{border-color:rgba(56,189,248,.35);background:linear-gradient(180deg,#14202a,#10171d)}
+.rw-src{margin-bottom:12px}
 .rw-sum .kchip b{font-size:16px}
 .rw-day{font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;margin:18px 4px 8px}
 .rw-day:first-child{margin-top:0}
@@ -386,7 +429,11 @@ table.tbl{width:100%;border-collapse:collapse}
   .top{padding:10px 14px}
   .top-logo{display:block}
   .top h1{font-size:16px}
-  .top-kpi .kchip:nth-child(2){display:none}
+  .top-kpi .kchip:last-child{display:none}
+  .top h1 small{display:none}
+  .top h1{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .top-kpi{gap:6px;flex-shrink:0}
+  .onbtn{padding:7px 10px}
   .scroll{padding:14px 14px 100px}
   #pg-kasir.active{grid-template-columns:minmax(0,1fr)}
   .catalog{padding:12px 14px}
@@ -396,7 +443,8 @@ table.tbl{width:100%;border-collapse:collapse}
   .close-cart{display:inline-flex}
   .fab{display:flex;position:fixed;left:14px;right:14px;bottom:78px;z-index:35;justify-content:space-between;padding:14px 18px;background:var(--grad);color:#1a0d04;border-radius:14px;font-weight:700;box-shadow:0 10px 25px rgba(234,88,12,.45)}
   .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(15,10,7,.96);border-top:1px solid var(--bd);padding:6px 4px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(10px)}
-  .bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mut);padding:6px 0;border-radius:10px}
+  .bnav button span{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .bnav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mut);padding:6px 0;border-radius:10px}
   .bnav button svg{width:22px;height:22px}
   .bnav button.active{color:var(--gold)}
   .kpi .vl{font-size:20px}
@@ -459,6 +507,7 @@ table.tbl{width:100%;border-collapse:collapse}
       <h1 id="pgTitle">Kasir<small id="pgSub"></small></h1>
       <div class="top-kpi">
         <span class="sync hidden" id="sync"></span>
+        <button class="onbtn" id="onBtn" title="Buka / tutup pesanan online"><i></i><span>Online …</span></button>
         <div class="kchip">Omzet hari ini<b id="kOmzet">Rp0</b></div>
         <div class="kchip">Transaksi<b id="kTrx">0</b></div>
       </div>
@@ -499,6 +548,7 @@ table.tbl{width:100%;border-collapse:collapse}
     <!-- PESANAN ONLINE -->
     <section class="page" id="pg-online">
       <div class="scroll">
+        <div class="onstrip" id="onStrip"></div>
         <div class="on-cols">
           <div class="on-col"><h3>🧾 Cek pembayaran <b id="onCntBaru">0</b></h3><div id="onBaru"></div></div>
           <div class="on-col"><h3>🔥 Sedang dibuat <b id="onCntProses">0</b></h3><div id="onProses"></div></div>
@@ -509,6 +559,18 @@ table.tbl{width:100%;border-collapse:collapse}
               <a class="btn btn-ghost btn-sm" href="poster-qr-pesan.png" download style="margin-top:8px;text-decoration:none;color:var(--txt)">⬇️ Unduh poster QR</a></div></div></div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- SARAN & KRITIK -->
+    <section class="page" id="pg-saran">
+      <div class="scroll">
+        <div class="toolbar">
+          <div class="seg" id="fbF"><button data-f="" class="active">Semua</button><button data-f="saran">👍 Saran</button><button data-f="kritik">🛠️ Kritik</button></div>
+          <button class="btn btn-ghost" id="fbReload">↻ Muat ulang</button>
+        </div>
+        <div class="rw-sum" id="fbSum"></div>
+        <div id="fbList"><div class="empty">Memuat…</div></div>
       </div>
     </section>
 
@@ -524,6 +586,11 @@ table.tbl{width:100%;border-collapse:collapse}
             </div>
             <input class="input" type="date" id="rwDate" style="width:160px;padding:9px 12px">
             <input class="input" id="rwQ" placeholder="Cari nama / invoice / menu…" style="max-width:240px">
+          </div>
+          <div class="seg rw-src" id="rwSrc">
+            <button data-s="" class="active">Semua</button>
+            <button data-s="kasir">🧾 Kasir</button>
+            <button data-s="online">🌐 Online</button>
           </div>
           <div class="rw-sum" id="rwSum"></div>
           <div id="rwItems"></div>
@@ -547,7 +614,7 @@ table.tbl{width:100%;border-collapse:collapse}
         <div class="toolbar">
           <div class="seg" id="stMode">
             <button data-mode="MASUK">＋ Stok Masuk</button>
-            <button data-mode="KELUAR">− Barang Keluar</button>
+            <button data-mode="KELUAR">− Kurangi Stok</button>
             <button data-mode="OPNAME">＝ Stok Opname</button>
           </div>
           <input class="input" id="stQ" placeholder="Cari menu…" style="max-width:240px">
@@ -654,6 +721,35 @@ table.tbl{width:100%;border-collapse:collapse}
   </div>
 </div>
 
+<div class="modal hidden" id="mOnline">
+  <div class="mbox">
+    <h3>🌐 Pesanan Online</h3>
+    <div class="hint" style="margin:4px 0 0">Atur kapan pelanggan bisa pesan lewat scan QR.</div>
+    <div class="bigseg">
+      <button class="b-open" data-ob="1">🟢 BUKA<small>pelanggan bisa pesan</small></button>
+      <button class="b-close" data-ob="0">🔴 TUTUP<small>pesanan online ditutup</small></button>
+    </div>
+    <div class="ostat" id="oStat"></div>
+    <div class="oset">
+      <h4>⏰ Jam buka otomatis</h4>
+      <div class="orow"><label>Atur jam buka & tutup</label><button class="tog" id="oJamOn" type="button"></button></div>
+      <div id="oJamBox">
+        <div class="orow"><label>Jam buka</label><input class="input" type="time" id="oJb" value="16:00"></div>
+        <div class="orow"><label>Jam tutup</label><input class="input" type="time" id="oJt" value="23:00"></div>
+        <div class="hint" style="margin:0 0 6px">Di luar jam ini pesanan online tutup sendiri. Boleh lewat tengah malam, mis. 16:00 – 01:00.</div>
+      </div>
+      <div class="orow"><label>🛵 Terima pesanan antar ke rumah</label><button class="tog" id="oAntar" type="button"></button></div>
+      <div class="orow"><label>💸 Ongkos kirim kurir (Rp)</label><input class="input num" type="number" min="0" step="500" inputmode="numeric" id="oOngkir" style="width:130px;padding:9px 10px;text-align:right"></div>
+      <div class="seg" id="oOngkirQ" style="margin:-2px 0 4px;justify-content:flex-end;display:flex"><button type="button" data-o="0">Gratis</button><button type="button" data-o="2000">2.000</button><button type="button" data-o="3000">3.000</button><button type="button" data-o="5000">5.000</button></div>
+      <div class="hint" style="margin:0 0 6px">Otomatis ditambahkan ke total pelanggan yang pilih <b>🛵 Antar ke Rumah</b>.</div>
+      <h4 style="margin-top:14px">💬 Keterangan saat close</h4>
+      <textarea class="input" id="oPesan" rows="4" maxlength="400" style="width:100%;resize:vertical;line-height:1.45;font-family:inherit;font-size:13px;color:var(--txt)"></textarea>
+      <div class="hint" style="margin:6px 0 0">Tampil ke pelanggan saat pesanan online close. <b>{hari}</b> otomatis jadi "hari ini"/"besok", <b>{jam}</b> jadi jam buka (11:00 jika jam belum diatur).</div>
+    </div>
+    <div class="mact" style="margin-top:16px"><button class="btn btn-ghost" data-close="mOnline">Tutup</button><button class="btn btn-pri" id="oSave">Simpan pengaturan</button></div>
+  </div>
+</div>
+
 <div class="modal hidden" id="mProof">
   <div class="mbox">
     <h3 id="proofTitle">Bukti pembayaran</h3>
@@ -696,6 +792,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
 const signed = n => (n > 0 ? '+' : '') + num(n);
 
 const ICONS = {
+  saran:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>',
   kasir:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20h10M12 16v4M7 8h4M7 12h2"/></svg>',
   stok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg>',
   income:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/></svg>',
@@ -709,7 +806,8 @@ const PAGES = [
   { id:'riwayat',label:'Riwayat',      sub:'Semua pesanan tersimpan otomatis', admin:false },
   { id:'stok',   label:'Stok',         sub:'Input stok manual', admin:false },
   { id:'income', label:'Pendapatan',   sub:'Laporan harian, mingguan & bulanan', admin:true },
-  { id:'srep',   label:'Laporan Stok', sub:'Pergerakan & sisa stok', admin:true }
+  { id:'srep',   label:'Laporan Stok', sub:'Pergerakan & sisa stok', admin:true },
+  { id:'saran',  label:'Saran & Kritik', sub:'Masukan dari pelanggan (MSNS Pesan)', admin:false }
 ];
 
 const S = {
@@ -718,7 +816,7 @@ const S = {
   stok:{ mode:'MASUK', input:{}, f:'semua', q:'' },
   inc:{ periode:'harian', ref:'' },
   sr:{ from:'', to:'', quick:'today' },
-  rw:{ from:'', to:'', quick:'today', q:'', list:[] }
+  rw:{ from:'', to:'', quick:'today', q:'', src:'', list:[] }
 };
 const store = {
   get(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } },
@@ -819,9 +917,89 @@ function firstRender(){
   renderChips(); renderCart();
   go('kasir', true);
   startOnlinePolling();
+  loadOnSet(); setInterval(() => { if (!document.hidden) loadOnSet(); }, 60000);
   renderSync(); setKpi(); processOutbox();
   setInterval(() => { if (!document.hidden) refreshMenu(); }, 60000);
 }
+
+
+/* ================= SARAN & KRITIK ================= */
+S.fb = { list:null, f:'' };
+async function loadFb(){
+  if (S.fb.list) renderFb();
+  busy(true);
+  try { const r = await run('getFeedback', S.token); S.fb.list = r.list; S.fb.rata = r.rata; renderFb(); }
+  catch (e) { if (!S.fb.list) $('fbList').innerHTML = '<div class="empty">Belum bisa dimuat: ' + esc(e.message) + '</div>'; }
+  finally { busy(false); }
+}
+function renderFb(){
+  const all = S.fb.list || [];
+  const seen = localStorage.getItem('msns_fbseen') || '';
+  const list = all.filter(x => !S.fb.f || x[S.fb.f]);
+  $('fbSum').innerHTML = `<div class="kchip">Total masukan<b>${num(all.length)}</b></div><div class="kchip">👍 Saran<b>${num(all.filter(x => x.saran).length)}</b></div><div class="kchip">🛠️ Kritik<b>${num(all.filter(x => x.kritik).length)}</b></div>${S.fb.rata ? `<div class="kchip">Rata-rata nilai<b>⭐ ${S.fb.rata} / 5</b></div>` : ''}`;
+  $('fbList').innerHTML = list.length ? list.map(x => `<div class="fbc${seen && x.id > seen ? ' new' : ''}">
+      <div class="hd"><b>👤 ${esc(x.nama || 'Anonim')}</b>${x.rating ? `<span class="st">${'★'.repeat(x.rating)}${'☆'.repeat(5 - x.rating)}</span>` : ''}<span>${esc(fDate(x.tanggal, { weekday:'short', day:'numeric', month:'short', year:'numeric' }))} · ${esc(String(x.jam).slice(0, 5))}</span>${seen && x.id > seen ? '<span class="pill warn">Baru</span>' : ''}</div>
+      ${x.saran ? `<div class="blk sr"><small>👍 SARAN</small>${esc(x.saran)}</div>` : ''}
+      ${x.kritik ? `<div class="blk kr"><small>🛠️ KRITIK</small>${esc(x.kritik)}</div>` : ''}
+    </div>`).join('') : '<div class="empty">💬<br>Belum ada saran &amp; kritik dari pelanggan</div>';
+  if (all.length) try { localStorage.setItem('msns_fbseen', all[0].id); } catch (e) {}
+}
+$('fbF').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; S.fb.f = b.dataset.f;
+  document.querySelectorAll('#fbF button').forEach(x => x.classList.toggle('active', x === b)); renderFb(); };
+$('fbReload').onclick = loadFb;
+
+/* ================= BUKA / TUTUP PESANAN ONLINE ================= */
+S.ons = null;
+function renderOnSet(){
+  const o = S.ons, b = $('onBtn'), st = $('onStrip');
+  if (!o) { b.className = 'onbtn'; b.querySelector('span').textContent = 'Online …'; return; }
+  const jam = o.jamBuka && o.jamTutup ? `${o.jamBuka}–${o.jamTutup}` : '24 jam';
+  b.className = 'onbtn ' + (o.buka ? 'open' : 'close');
+  b.querySelector('span').innerHTML = `Online ${o.buka ? 'BUKA' : 'TUTUP'} <small>· ${jam}</small>`;
+  const why = (!o.manual ? 'Ditutup manual oleh kasir' : !o.dalamJam ? `Di luar jam buka (${jam} WIB)` : `Jam buka ${jam}${o.antar ? ' · antar aktif' : ' · antar tutup'}`) + (o.antar ? ` · ongkir ${o.ongkir ? rp(o.ongkir) : 'gratis'}` : '');
+  st.innerHTML = `<button class="onbtn ${o.buka ? 'open' : 'close'}" data-act="toggle" style="font-size:15px;padding:12px 18px"><i></i>${o.buka ? 'BUKA' : 'TUTUP'}</button>
+    <div class="tx"><b>${o.buka ? 'Pesanan online sedang BUKA' : 'Pesanan online sedang TUTUP'}</b>${esc(why)}</div>
+    <button class="btn btn-ghost" data-act="set">⚙️ Atur jam</button>`;
+}
+async function loadOnSet(){ try { S.ons = await run('getOnlineSetting', S.token); renderOnSet(); } catch (e) {} }
+function fillOnModal(){
+  const o = S.ons || { manual:true, antar:true, jamBuka:'', jamTutup:'' };
+  document.querySelectorAll('#mOnline [data-ob]').forEach(x => x.classList.toggle('active', (x.dataset.ob === '1') === o.manual));
+  $('oJamOn').classList.toggle('on', !!(o.jamBuka && o.jamTutup));
+  $('oJamBox').style.display = o.jamBuka && o.jamTutup ? '' : 'none';
+  if (o.jamBuka) $('oJb').value = o.jamBuka; if (o.jamTutup) $('oJt').value = o.jamTutup;
+  $('oAntar').classList.toggle('on', o.antar !== false);
+  if (document.activeElement !== $('oPesan')) $('oPesan').value = o.pesanTutup || '';
+  if (document.activeElement !== $('oOngkir')) $('oOngkir').value = o.ongkir ?? 3000;
+  const jam = o.jamBuka && o.jamTutup ? `${o.jamBuka} – ${o.jamTutup} WIB` : '24 jam';
+  $('oStat').innerHTML = `Status sekarang: <b>${o.buka ? '🟢 BUKA' : '🔴 TUTUP'}</b> · Jam operasional: <b>${jam}</b>` +
+    (o.manual && !o.dalamJam ? '<br>Saklar BUKA, tapi sekarang di luar jam operasional.' : '') +
+    (o.pesan ? `<br><br>Pelanggan melihat:<br><i style="color:var(--txt)">"${esc(o.pesan)}"</i>` : '');
+}
+async function saveOnSet(p, msg){
+  busy(true);
+  try { S.ons = await run('setOnlineSetting', S.token, p); renderOnSet(); fillOnModal(); toast(msg || 'Pengaturan pesanan online disimpan'); }
+  catch (e) { toast(e.message); } finally { busy(false); }
+}
+$('onBtn').onclick = () => { fillOnModal(); openM('mOnline'); loadOnSet().then(fillOnModal); };
+$('onStrip').onclick = e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.dataset.act === 'set') { fillOnModal(); openM('mOnline'); return; }
+  const buka = !(S.ons && S.ons.manual);
+  saveOnSet({ buka }, buka ? '🟢 Pesanan online DIBUKA' : '🔴 Pesanan online DITUTUP');
+};
+document.querySelectorAll('#mOnline [data-ob]').forEach(x => x.onclick = () => {
+  const buka = x.dataset.ob === '1';
+  saveOnSet({ buka }, buka ? '🟢 Pesanan online DIBUKA' : '🔴 Pesanan online DITUTUP');
+});
+$('oJamOn').onclick = () => { const on = !$('oJamOn').classList.contains('on'); $('oJamOn').classList.toggle('on', on); $('oJamBox').style.display = on ? '' : 'none'; };
+$('oAntar').onclick = () => $('oAntar').classList.toggle('on');
+$('oOngkirQ').onclick = e => { const b = e.target.closest('[data-o]'); if (b) $('oOngkir').value = b.dataset.o; };
+$('oSave').onclick = async () => {
+  const jamOn = $('oJamOn').classList.contains('on');
+  await saveOnSet({ antar: $('oAntar').classList.contains('on'), pesanTutup: $('oPesan').value, ongkir: $('oOngkir').value === '' ? 0 : $('oOngkir').value, jamBuka: jamOn ? $('oJb').value : '', jamTutup: jamOn ? $('oJt').value : '' });
+  if (!$('mOnline').classList.contains('hidden') && S.ons) closeM('mOnline');
+};
 
 function setKpi(r){
   if (r) S.kpiSrv = r;
@@ -841,7 +1019,9 @@ function busy(on){
 function renderNav(){
   const pages = PAGES.filter(p => !p.admin || isAdmin());
   const html = pages.map(p => `<button data-page="${p.id}">${ICONS[p.id]}<span>${p.label}</span></button>`).join('');
-  $('nav').innerHTML = html; $('bnav').innerHTML = html;
+  const SHORT = { online:'Online', income:'Omzet', srep:'Lap. Stok', saran:'Saran' };
+  $('nav').innerHTML = html;
+  $('bnav').innerHTML = pages.map(p => `<button data-page="${p.id}">${ICONS[p.id]}<span>${SHORT[p.id] || p.label}</span></button>`).join('');
   if (typeof renderOnlineBadge === 'function') renderOnlineBadge();
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-page]'); if (b) go(b.dataset.page); });
@@ -861,6 +1041,7 @@ function go(page, first){
   if (page === 'srep') { syncSrInputs(); loadSrep(); }
   if (page === 'riwayat') { rwShowList(); syncRw(); loadRw(); }
   if (page === 'online') { renderOnline(); pollOnline(true); }
+  if (page === 'saran') loadFb();
 }
 async function refreshMenu(){
   try {
@@ -1151,6 +1332,7 @@ function rcLines(r){
   if (r.diskon) L.push({ t:pad('Diskon', '-' + num(r.diskon)) });
   if (r.service) L.push({ t:pad('Service', num(r.service)) });
   if (r.pajak) L.push({ t:pad('Pajak', num(r.pajak)) });
+  if (r.ongkir) L.push({ t:pad('Ongkir kurir', num(r.ongkir)) });
   L.push({ t:pad('TOTAL', num(r.total)), b:1 }, hr, { t:pad(r.metode, num(r.dibayar)) });
   if (r.metode === 'Tunai') L.push({ t:pad('Kembali', num(r.kembalian)) });
   if (s.footer) L.push(hr, { t:s.footer, c:1 });
@@ -1273,6 +1455,7 @@ function receiptHTML(r){
   if (r.diskon) h += ln('Diskon', '-' + num(r.diskon));
   if (r.service) h += ln('Service', num(r.service));
   if (r.pajak) h += ln('Pajak', num(r.pajak));
+  if (r.ongkir) h += ln('Ongkir kurir', num(r.ongkir));
   h += ln('TOTAL', num(r.total), 'b') + '<hr>' + ln(esc(r.metode), num(r.dibayar));
   if (r.metode === 'Tunai') h += ln('Kembali', num(r.kembalian));
   if (s.footer) h += `<hr><div class="c">${esc(s.footer)}</div>`;
@@ -1366,7 +1549,7 @@ function onCard(o){
       <small>No. ${esc(o.id.slice(-3))} · ${esc(ago(o.tanggal, o.jam))}</small></div>${st}</div>
     <div style="margin-top:8px"><span class="jn ${antar ? 'ANTAR' : 'MEJA'}">${antar ? '🛵 ANTAR' : '🍽️ MEJA' + (o.meja ? ' ' + esc(o.meja) : '')}</span>${o.metode ? `<span class="paypill">💳 ${esc(o.metode)}</span>` : ''}</div>
     ${meta}
-    <div class="on-items">${o.items.map(i => `<div><b>${num(i.qty)}×</b> ${esc(i.nama)}</div>`).join('')}</div>
+    <div class="on-items">${o.items.map(i => `<div><b>${num(i.qty)}×</b> ${esc(i.nama)}</div>`).join('')}${o.ongkir ? `<div style="color:var(--gold)">🛵 Ongkir kurir ${rp(o.ongkir)}</div>` : ''}</div>
     ${o.sambal ? `<div class="on-sambal">🌶️ Sambal: <b>${esc(o.sambal)}</b></div>` : ''}
     ${o.catatan ? `<div class="on-note">📝 ${esc(o.catatan)}</div>` : ''}
     <div class="on-foot"><b class="on-tot">${rp(o.total)}</b><div class="on-act">${act}</div></div></div>`;
@@ -1385,7 +1568,7 @@ let proofOrder = null;
 async function openProof(o){
   proofOrder = o;
   $('proofTitle').textContent = 'Bukti bayar — ' + o.nama;
-  $('proofInfo').innerHTML = `Pastikan nominal <b style="color:var(--gold)">${rp(o.total)}</b> via <b>${esc(o.metode || '-')}</b> sudah masuk ke rekening / QRIS sebelum memproses.`;
+  $('proofInfo').innerHTML = `Pastikan nominal <b style="color:var(--gold)">${rp(o.total)}</b> via <b>${esc(o.metode || '-')}</b> sudah masuk ke rekening / QRIS sebelum memproses.${o.ongkir ? ` (sudah termasuk ongkir ${rp(o.ongkir)})` : ''}`;
   $('proofImg').removeAttribute('src'); $('proofImg').alt = 'Memuat bukti…';
   openM('mProof');
   try { $('proofImg').src = await run('getPaymentProof', S.token, o.id); }
@@ -1439,6 +1622,9 @@ $('rwQuick').onclick = e => {
 };
 $('rwDate').onchange = e => { if (!e.target.value) return; S.rw.from = S.rw.to = e.target.value; S.rw.quick = ''; syncRw(); loadRw(); };
 $('rwQ').oninput = e => { S.rw.q = e.target.value; renderRw(); };
+$('rwSrc').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; S.rw.src = b.dataset.s;
+  document.querySelectorAll('#rwSrc button').forEach(x => x.classList.toggle('active', x === b)); renderRw(); };
+const onlineId = t => { const m = /^(ON-[^\s·]+)/.exec(t.catatan || ''); return m ? m[1] : ''; };
 const PC = {}; // cache halaman (tampil instan, diperbarui di belakang layar)
 async function loadRw(){
   const key = S.rw.from + '|' + S.rw.to;
@@ -1453,18 +1639,21 @@ function renderRw(){
   const q = S.rw.q.trim().toLowerCase();
   const have = new Set(S.rw.list.map(t => t.invoice));
   const pend = obGet().map(x => x.r).filter(r => !have.has(r.invoice) && r.tanggal >= S.rw.from && r.tanggal <= S.rw.to).reverse();
-  const list = [...pend, ...S.rw.list].filter(t => !q || t.invoice.toLowerCase().includes(q) || (t.pembeli || '').toLowerCase().includes(q) || itemsText(t).toLowerCase().includes(q));
+  const all = [...pend, ...S.rw.list];
+  const nOn = all.filter(t => onlineId(t) && t.status === 'SELESAI'), omzetOn = nOn.reduce((s, t) => s + t.total, 0);
+  const list = all.filter(t => !S.rw.src || (S.rw.src === 'online') === !!onlineId(t)).filter(t => !q || t.invoice.toLowerCase().includes(q) || (t.pembeli || '').toLowerCase().includes(q) || itemsText(t).toLowerCase().includes(q));
   const omzet = list.reduce((s, t) => s + (t.status === 'SELESAI' ? t.total : 0), 0);
   const rangeTxt = S.rw.from === S.rw.to ? fDate(S.rw.from, { weekday:'long', day:'numeric', month:'long' })
     : fDate(S.rw.from, { day:'numeric', month:'short' }) + ' – ' + fDate(S.rw.to, { day:'numeric', month:'short' });
-  $('rwSum').innerHTML = `<div class="kchip">${esc(rangeTxt)}<b>${num(list.length)} pesanan</b></div><div class="kchip">Total<b>${rp(omzet)}</b></div>`;
-  if (!list.length) { $('rwItems').innerHTML = '<div class="empty">🧾<br>Belum ada pesanan pada tanggal ini</div>'; return; }
+  $('rwSum').innerHTML = `<div class="kchip">${esc(rangeTxt)}<b>${num(list.length)} pesanan</b></div><div class="kchip">Total<b>${rp(omzet)}</b></div>${S.rw.src !== 'kasir' && nOn.length ? `<div class="kchip">🌐 Online sudah bayar<b>${num(nOn.length)} · ${rp(omzetOn)}</b></div>` : ''}`;
+  if (!list.length) { $('rwItems').innerHTML = `<div class="empty">${S.rw.src === 'online' ? '🌐<br>Belum ada pesanan online yang sudah bayar' : '🧾<br>Belum ada pesanan pada tanggal ini'}</div>`; return; }
   let h = '', day = '';
   list.forEach(t => {
     if (S.rw.from !== S.rw.to && t.tanggal !== day) { day = t.tanggal; h += `<div class="rw-day">${esc(fDate(day, { weekday:'long', day:'numeric', month:'long' }))}</div>`; }
-    h += `<button class="ocard${t.pending ? ' pend' : ''}" data-inv="${esc(t.invoice)}">
+    const oid = onlineId(t);
+    h += `<button class="ocard${t.pending ? ' pend' : ''}${oid ? ' onl' : ''}" data-inv="${esc(t.invoice)}">
       <div style="min-width:0"><div class="inv">${esc(String(t.jam).slice(0, 5))}${t.pembeli ? `<span class="who">👤 ${esc(t.pembeli)}</span>` : ''}<small>${esc(t.invoice)}</small></div><div class="its">${esc(itemsText(t)) || '—'}</div></div>
-      <div class="tot">${rp(t.total)}<div><span class="pill ${t.pending ? 'warn' : 'mut'}">${t.pending ? '⏳ menyimpan' : esc(t.metode)}</span></div></div>
+      <div class="tot">${rp(t.total)}<div>${oid ? '<span class="pill onl">🌐 Online</span> ' : ''}<span class="pill ${t.pending ? 'warn' : oid ? 'good' : 'mut'}">${t.pending ? '⏳ menyimpan' : (oid ? '✓ ' : '') + esc(t.metode)}</span></div></div>
       <div class="chev">›</div></button>`;
   });
   $('rwItems').innerHTML = h;
@@ -1476,11 +1665,11 @@ function rwOpen(inv){
   const row = (a, b, cls) => `<div class="row ${cls || ''}"><span>${a}</span><span class="num">${b}</span></div>`;
   $('rwBody').innerHTML = `
     <div class="od-head"><div><h2>${t.pembeli ? '👤 ' + esc(t.pembeli) : esc(t.invoice)}</h2>${t.pembeli ? `<small>${esc(t.invoice)}</small>` : ''}<small>${esc(fDate(t.tanggal, { weekday:'long', day:'numeric', month:'long', year:'numeric' }))} · ${esc(String(t.jam).slice(0, 5))} · ${esc(t.kasir)}</small></div>
-      <span class="pill good">✓ ${esc(t.metode)}</span></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${onlineId(t) ? `<span class="pill onl">🌐 Online · ${esc(onlineId(t))}</span>` : ''}<span class="pill good">✓ Sudah bayar · ${esc(t.metode)}</span></div></div>
     <div class="od-items">${t.items.map(i => `<div class="li"><div><b>${esc(i.nama)}</b><small>${num(i.qty)} × ${rp(i.harga)}${i.catatan ? ' · ' + esc(i.catatan) : ''}</small></div><b class="num">${rp(i.subtotal)}</b></div>`).join('')}</div>
     <div class="od-tot">
       ${row('Subtotal', rp(t.subtotal))}
-      ${t.diskon ? row('Diskon', '-' + rp(t.diskon)) : ''}${t.service ? row('Service', rp(t.service)) : ''}${t.pajak ? row('Pajak', rp(t.pajak)) : ''}
+      ${t.diskon ? row('Diskon', '-' + rp(t.diskon)) : ''}${t.service ? row('Service', rp(t.service)) : ''}${t.pajak ? row('Pajak', rp(t.pajak)) : ''}${t.ongkir ? row('🛵 Ongkir kurir', rp(t.ongkir)) : ''}
       ${row('Total', rp(t.total), 'total')}
       ${row('Dibayar (' + esc(t.metode) + ')', rp(t.dibayar))}${t.metode === 'Tunai' ? row('Kembalian', rp(t.kembalian)) : ''}
       ${t.sambal ? `<div class="row"><span>Sambal</span><span style="color:var(--gold);font-weight:700">${esc(t.sambal)}</span></div>` : ''}
@@ -1501,8 +1690,8 @@ document.querySelectorAll('[data-print]').forEach(b => b.onclick = () => {
 /* ================= STOK ================= */
 const ST_INFO = {
   MASUK:  { col:'Jumlah masuk', hint:'Tambahkan stok yang baru datang/dimasak. Isi jumlahnya saja, stok akan bertambah.' },
-  KELUAR: { col:'Jumlah keluar', hint:'Kurangi stok yang rusak, basi, atau terbuang (bukan penjualan). Khusus Admin.' },
-  OPNAME: { col:'Hasil hitung fisik', hint:'Isi jumlah stok sebenarnya hasil hitung fisik. Stok akan diganti menjadi angka ini. Khusus Admin.' }
+  KELUAR: { col:'Jumlah dikurangi', hint:'Kurangi stok sendiri: rusak, basi, terbuang, dimakan sendiri, atau koreksi. Isi jumlah yang dikurangi, lalu Simpan stok.' },
+  OPNAME: { col:'Hasil hitung fisik', hint:'Isi jumlah stok sebenarnya hasil hitung fisik. Stok akan diganti menjadi angka ini.' }
 };
 function renderStok(){
   const st = S.stok;
@@ -1519,7 +1708,7 @@ function renderStok(){
   $('stBody').innerHTML = list.length ? list.map(m => `<tr>
       <td><div class="namecell"><span class="ic">${iconFor(m)}</span><div><b>${esc(m.nama)}</b><small>${esc(m.kategori)} · ${rp(m.harga)}</small></div></div></td>
       <td class="c">${stokPill(m)}</td>
-      <td class="c"><input class="input stok-in num" type="number" min="0" inputmode="numeric" data-sid="${esc(m.id)}" value="${esc(st.input[m.id] ?? '')}" placeholder="0"></td>
+      <td class="c"><span class="qty-step"><button type="button" data-step="-1" data-for="${esc(m.id)}">−</button><input class="input stok-in num" type="number" min="0" inputmode="numeric" data-sid="${esc(m.id)}" value="${esc(st.input[m.id] ?? '')}" placeholder="0"><button type="button" data-step="1" data-for="${esc(m.id)}">+</button></span></td>
       <td class="c"><span class="prev" data-prev="${esc(m.id)}"></span></td></tr>`).join('')
     : '<tr><td colspan="4" class="empty">Tidak ada menu</td></tr>';
   list.forEach(m => updPrev(m.id));
@@ -1544,6 +1733,13 @@ $('stBody').addEventListener('input', e => {
   const id = e.target.dataset.sid; if (!id) return;
   const v = e.target.value.replace(/[^\d]/g, '');
   if (v === '') delete S.stok.input[id]; else S.stok.input[id] = v;
+  updPrev(id); updStCount();
+});
+$('stBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-step]'); if (!b) return;
+  const id = b.dataset.for, cur = Number(S.stok.input[id] || 0), n = Math.max(0, cur + Number(b.dataset.step));
+  if (n === 0) delete S.stok.input[id]; else S.stok.input[id] = String(n);
+  const inp = document.querySelector(`[data-sid="${id}"]`); if (inp) inp.value = n || '';
   updPrev(id); updStCount();
 });
 $('stMode').onclick = e => {

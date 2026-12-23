@@ -11,6 +11,11 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0b0705">
+<link rel="manifest" href="manifest-pesan.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MSNS Pesan">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 @font-face{font-family:"Poppins";font-weight:400;font-display:swap;src:url(poppins-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Poppins";font-weight:500;font-display:swap;src:url(poppins-latin-500-normal.woff2) format("woff2")}
@@ -110,6 +115,45 @@ textarea.input{resize:vertical;min-height:64px}
 .upl.done{border-style:solid;border-color:var(--good);color:var(--good)}
 .prev{display:block;max-width:100%;max-height:260px;margin:10px auto 0;border-radius:12px;border:1px solid var(--bd)}
 .mode-pill{display:inline-block;margin-top:10px;background:var(--sf2);border:1px solid var(--bd);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+.dl{margin-left:auto;display:flex;align-items:center;gap:6px;background:var(--grad);color:#1a0d04;font-weight:800;font-size:13px;border-radius:12px;padding:9px 12px;white-space:nowrap;border:none;font-family:inherit;cursor:pointer}
+.dlban{display:flex;align-items:center;gap:12px;margin:4px 0 12px;padding:12px 14px;border-radius:16px;border:1px solid rgba(245,158,11,.45);background:linear-gradient(135deg,rgba(245,158,11,.14),rgba(234,88,12,.06))}
+.dlban img{width:44px;height:44px;border-radius:10px}
+.dlban .t{flex:1;font-size:13px;color:var(--mut);line-height:1.35}
+.dlban .t b{display:block;font-size:15px;color:var(--txt)}
+.dlban .x{background:none;border:none;color:var(--mut);font-size:20px;padding:4px;cursor:pointer}
+.dlm{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.dlm .box{width:min(460px,100%);background:#1a110b;border:1px solid var(--bd);border-radius:22px;padding:20px 18px 16px}
+.dlm h3{font-size:19px;margin-bottom:10px}
+.dlm ol{padding-left:22px;font-size:15px;line-height:1.55;color:var(--txt)}
+.dlm ol li{margin:6px 0}
+.dlm ol b{color:var(--gold)}
+.dlm .ok{width:100%;margin-top:14px;background:var(--grad);color:#1a0d04;font-weight:800;border:none;border-radius:14px;padding:14px;font-size:15px;font-family:inherit}
+.closed b{display:block;font-size:16px;margin-bottom:4px}
+.closed{line-height:1.5}
+.fb{margin:22px 0 110px;padding:20px 18px;border-radius:20px;border:1px solid rgba(245,158,11,.4);background:linear-gradient(160deg,rgba(245,158,11,.13),rgba(234,88,12,.05) 60%,rgba(0,0,0,0))}
+.fb h2{font-size:21px;font-weight:800;display:flex;align-items:center;gap:8px}
+.fb p{font-size:14px;line-height:1.55;color:#e2d2bd;margin:8px 0 14px}
+.fb .go{width:100%;background:var(--grad);color:#1a0d04;font-weight:800;border:none;border-radius:14px;padding:14px;font-size:15px;font-family:inherit;cursor:pointer}
+.fbm{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center}
+.fbm .box{width:min(520px,100%);max-height:94vh;overflow:auto;background:#1a110b;border:1px solid var(--bd);border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom))}
+.fbm h3{font-size:19px;margin-bottom:4px}
+.fbm .sub{font-size:13px;color:var(--mut);line-height:1.5}
+.stars{display:flex;gap:6px;margin-top:4px}
+.stars button{font-size:30px;background:none;border:none;color:#4d3522;padding:0 2px;cursor:pointer;line-height:1}
+.stars button.on{color:#fbbf24}
+.fbm .act{display:flex;gap:10px;margin-top:18px}
+.fbm .act button{flex:1;border-radius:14px;padding:14px;font-weight:800;font-size:15px;font-family:inherit;border:1px solid var(--bd);background:var(--sf2);color:var(--txt);cursor:pointer}
+.fbm .act .pri{background:var(--grad);color:#1a0d04;border:none}
+.fbm .act .pri:disabled{opacity:.6}
+.fbok{text-align:center;padding:16px 4px 6px}
+.fbok .big{font-size:54px}
+.fbok h3{margin:8px 0 6px}
+.okinfo{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.35);color:#bae6fd;font-size:13px;font-weight:600;line-height:1.4}
+.okinfo b{color:#fff}
+.seg2 button small{display:block;font-size:11px;font-weight:700;margin-top:3px;color:#7dd3fc}
+.sumr{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin:4px 0}
+.sumr.ok{color:#7dd3fc;font-weight:700}
+.oknote{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.35);color:#bae6fd;font-size:13px;font-weight:600}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1f150e;border:1px solid #4d3522;padding:10px 18px;border-radius:12px;z-index:50;font-weight:600;opacity:0;transition:.2s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
 </style>
@@ -120,13 +164,34 @@ textarea.input{resize:vertical;min-height:64px}
     <img src="logo.png" alt="">
     <div><h1 id="shop">MSNS ANGKRINGAN</h1><small>Pesan di meja atau antar ke rumah</small></div>
     <span class="meja hidden" id="mejaTag"></span>
+    <button class="dl hidden" id="dlBtn">📲 Download</button>
   </header>
+  <div class="dlban hidden" id="dlBan"><img src="icon-192.png" alt=""><div class="t"><b>Download aplikasi MSNS</b>Pesan lebih cepat langsung dari layar HP, tanpa scan lagi.</div><button class="dl" id="dlBan2">Download</button><button class="x" id="dlX" aria-label="Tutup">×</button></div>
+  <div class="fbm hidden" id="fbM"><div class="box" id="fbBox">
+    <div id="fbForm">
+      <h3>💬 Saran &amp; Kritik</h3>
+      <div class="sub">Kami butuh Saran &amp; Kritik nya kakak 🙏 Saran apa yang bagus untuk kami ke depannya, dan kritik apa untuk kami agar kami berbenah. Kami sangat butuh agar kami bisa berkembang kak. Terima kasih 🧡</div>
+      <label class="f"><span>Nilai untuk kami</span><div class="stars" id="fbStars"><button type="button" data-r="1" aria-label="1 bintang">★</button><button type="button" data-r="2" aria-label="2 bintang">★</button><button type="button" data-r="3" aria-label="3 bintang">★</button><button type="button" data-r="4" aria-label="4 bintang">★</button><button type="button" data-r="5" aria-label="5 bintang">★</button></div></label>
+      <label class="f"><span>👍 Saran untuk kami</span><textarea class="input" id="fbSaran" rows="3" maxlength="1000" placeholder="Mis. tambah menu minuman dingin, ada paket hemat…"></textarea></label>
+      <label class="f"><span>🛠️ Kritik agar kami berbenah</span><textarea class="input" id="fbKritik" rows="3" maxlength="1000" placeholder="Mis. sambal kurang pedas, antar agak lama…"></textarea></label>
+      <label class="f"><span>Nama (boleh dikosongkan)</span><input class="input" id="fbNama" maxlength="40" placeholder="Anonim"></label>
+      <div class="act"><button id="fbBatal">Batal</button><button class="pri" id="fbKirim">Kirim 🚀</button></div>
+    </div>
+    <div class="fbok hidden" id="fbOk"><div class="big">🙏</div><h3>Terima kasih kakak!</h3><div class="sub">Saran &amp; kritik kakak sudah kami terima dan akan jadi bahan kami berbenah. Sehat selalu, lancar terus ya kak rezekinya ✨</div><div class="act"><button class="pri" id="fbTutup">Tutup</button></div></div>
+  </div></div>
+  <div class="dlm hidden" id="dlM"><div class="box"><h3 id="dlMt">📲 Pasang aplikasi</h3><ol id="dlMs"></ol><button class="ok" id="dlOk">Mengerti</button></div></div>
   <div class="closed hidden" id="closed">Maaf, pesanan online sedang ditutup. Silakan pesan langsung ke kasir 🙏</div>
 
   <!-- MENU -->
   <div id="vMenu">
+    <div class="okinfo hidden" id="okInfo"></div>
     <div class="chips" id="chips"></div>
     <div class="grid" id="grid"><div class="spin"></div></div>
+    <section class="fb" id="fbCard">
+      <h2>💬 Saran &amp; Kritik</h2>
+      <p>Kami butuh Saran &amp; Kritik nya kakak 🙏 Saran apa yang bagus untuk kami ke depannya, dan kritik apa untuk kami agar kami berbenah. Kami sangat butuh agar kami bisa berkembang kak. Terima kasih 🧡</p>
+      <button class="go" id="fbOpen">✍️ Tulis Saran &amp; Kritik</button>
+    </section>
   </div>
 
   <!-- STATUS -->
@@ -148,11 +213,12 @@ textarea.input{resize:vertical;min-height:64px}
       <label class="f"><span>Alamat lengkap *</span><textarea class="input" id="alamat" maxlength="250" rows="2" placeholder="Nama jalan, RT/RW, patokan / warna rumah"></textarea></label>
       <button class="btn ghost small" id="lok" type="button">📍 Lampirkan lokasi saya (opsional)</button>
       <div class="okmsg hidden" id="lokOk">✓ Lokasi terlampir</div>
-      <div class="note" id="ongkir" style="margin-top:10px"></div>
+      <div class="oknote" id="ongkir"></div>
     </div>
     <div class="f" style="margin-top:14px" id="sambalField"><span style="display:block;font-size:13px;color:var(--mut);margin-bottom:6px;font-weight:600">🌶️ Pilih sambal *</span><div class="sch" id="sambal"></div></div>
     <label class="f"><span>Catatan (opsional)</span><input class="input" id="catatan" maxlength="150" placeholder="mis. dibungkus, jangan terlalu gosong"></label>
-    <div class="tot"><span>Total</span><b id="total">Rp0</b></div>
+    <div id="sumRows" style="margin-top:16px"></div>
+    <div class="tot" style="margin-top:6px"><span>Total</span><b id="total">Rp0</b></div>
     <div class="pay">
       <h3>💳 Bayar dulu, lalu upload bukti</h3>
       <div class="amt" id="amt">Rp0</div>
@@ -204,6 +270,11 @@ function apply(d){
   P.data = d;
   $('shop').textContent = d.namaToko;
   $('closed').classList.toggle('hidden', d.buka);
+  const okb = document.querySelector('#jenisSeg [data-j="ANTAR"]');
+  if (okb) okb.innerHTML = '🛵 Antar ke Rumah<small>' + (d.ongkir ? '+ ongkir ' + rp(d.ongkir) : 'gratis ongkir') + '</small>';
+  $('okInfo').classList.toggle('hidden', !d.buka || !d.antar || !!P.meja);
+  $('okInfo').innerHTML = d.ongkir ? `🛵 <span>Mau diantar ke rumah? Kurir antar <b>${rp(d.ongkir)}</b> ya kak, langsung ditambahkan otomatis saat bayar.</span>` : '🛵 <span>Pesan antar ke rumah <b>GRATIS ongkir</b> ya kak 🎉</span>';
+  if (!d.buka) $('closed').innerHTML = '<b>🔴 Pesanan online sedang CLOSE</b>' + esc(d.infoTutup || 'Silakan pesan langsung ke kasir 🙏');
   // buang item keranjang yang sudah tidak ada / habis
   Object.keys(P.cart).forEach(id => { const m = d.menu.find(x => x.id === id); if (!m || m.habis) delete P.cart[id]; });
   renderChips(); renderGrid(); renderBar();
@@ -238,6 +309,7 @@ function change(id, d){
   const q = Math.max(0, (P.cart[id] || 0) + d);
   if (m.sisa && q > m.sisa) { toast(`Stok ${m.nama} tinggal ${m.sisa}`); return; }
   if (q) P.cart[id] = q; else delete P.cart[id];
+  if (d > 0 && !P.okToast && P.data.antar && P.data.ongkir && !P.meja) { P.okToast = 1; toast(`🛵 Mau diantar? Kurir antar ${rp(P.data.ongkir)} ya kak`); }
   ls.set('msns_pcart', JSON.stringify(P.cart));
   renderGrid(); renderBar(); if (!$('sheet').classList.contains('hidden')) renderItems();
 }
@@ -268,6 +340,7 @@ function renderJenis(){
   $('fMeja').classList.toggle('hidden', P.jenis !== 'MEJA');
   $('fAntar').classList.toggle('hidden', P.jenis !== 'ANTAR');
   $('ongkir').textContent = P.data.ongkirInfo || '';
+  renderTotal();
 }
 $('jenisSeg').onclick = e => { const b = e.target.closest('[data-j]'); if (b) { P.jenis = b.dataset.j; renderJenis(); } };
 function renderPay(){
@@ -323,7 +396,14 @@ function renderItems(){
   if (!L.length) { $('sheet').classList.add('hidden'); return; }
   $('items').innerHTML = L.map(l => `<div class="li"><div class="t"><b style="color:var(--txt)">${esc(l.m.nama)}</b><small>${rp(l.m.harga)}</small></div>
     <div class="step"><button data-dec="${esc(l.m.id)}">−</button><span>${l.q}</span><button data-inc="${esc(l.m.id)}">+</button></div><b>${rp(l.q * l.m.harga)}</b></div>`).join('');
-  $('total').textContent = rp(L.reduce((s, l) => s + l.q * l.m.harga, 0));
+  renderTotal();
+}
+const ongkirNow = () => P.jenis === 'ANTAR' ? (Number(P.data.ongkir) || 0) : 0;
+function renderTotal(){
+  const sub = cartLines().reduce((s, l) => s + l.q * l.m.harga, 0), ok = ongkirNow();
+  $('sumRows').innerHTML = P.jenis === 'ANTAR'
+    ? `<div class="sumr"><span>Subtotal menu</span><span>${rp(sub)}</span></div><div class="sumr ok"><span>🛵 Ongkir kurir</span><span>${ok ? '+ ' + rp(ok) : 'Gratis'}</span></div>` : '';
+  $('total').textContent = rp(sub + ok);
   $('amt').textContent = $('total').textContent;
 }
 function renderSambal(){
@@ -384,6 +464,7 @@ function renderStatus(o){
       <div class="st ${s >= 4 ? 'on' : ''}"><i>✓</i>Selesai</div></div>` : ''}
     <div class="box"><b>👤 ${esc(o.nama)}</b>${o.sambal ? `<br>🌶️ Sambal <b style="color:var(--gold)">${esc(o.sambal)}</b>` : ''}
       ${o.items.map(i => `<div class="li"><div class="t">${i.qty}× ${esc(i.nama)}</div><b>${rp(i.qty * i.harga)}</b></div>`).join('')}
+      ${o.ongkir ? `<div class="li"><div class="t" style="color:#7dd3fc">🛵 Ongkir kurir</div><b style="color:#7dd3fc">${rp(o.ongkir)}</b></div>` : ''}
       <div class="tot" style="margin:12px 0 0"><span>Total</span><b>${rp(o.total)}</b></div></div>
     ${o.status === 'BARU' ? `<label class="upl" style="margin-top:14px"><input type="file" id="reup" accept="image/*" hidden><span id="reupTxt">🔁 Salah foto? Kirim ulang bukti bayar</span></label>` : ''}
     <button class="btn ${final ? '' : 'ghost'}" id="lagi" style="margin-top:16px">${final ? 'Pesan lagi' : '+ Buat pesanan baru'}</button>`;
@@ -417,6 +498,51 @@ try {
   const o = JSON.parse(ls.get('msns_porder') || 'null');
   if (o && Date.now() - o.t < 6 * 3600e3) showStatus(o.id);
 } catch (e) {}
+
+/* ---------- download aplikasi (PWA) ---------- */
+(function(){
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let prompt = null;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (standalone) return;
+  const show = () => { $('dlBtn').classList.remove('hidden'); if (ls.get('msns_dlx') !== '1') $('dlBan').classList.remove('hidden'); };
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; show(); });
+  window.addEventListener('appinstalled', () => { $('dlBtn').classList.add('hidden'); $('dlBan').classList.add('hidden'); toast('Aplikasi terpasang di layar HP 🎉'); });
+  setTimeout(show, 1500); // iPhone & browser lain: tetap tampilkan tombol + panduan
+  const steps = s => { $('dlMs').innerHTML = s.map(x => '<li>' + x + '</li>').join(''); $('dlM').classList.remove('hidden'); };
+  async function install(){
+    if (prompt) { prompt.prompt(); const r = await prompt.userChoice; prompt = null; if (r.outcome === 'accepted') return; }
+    if (ios) steps(['Buka halaman ini di <b>Safari</b>', 'Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas ⬆️) di bawah layar', 'Pilih <b>Tambah ke Layar Utama</b> (Add to Home Screen)', 'Ketuk <b>Tambah</b>. Ikon <b>MSNS Pesan</b> muncul di layar HP']);
+    else steps(['Ketuk menu <b>⋮</b> (titik tiga) di pojok kanan atas browser <b>Chrome</b>', 'Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>', 'Ketuk <b>Instal</b>. Ikon <b>MSNS Pesan</b> muncul di layar HP']);
+  }
+  $('dlBtn').onclick = install; $('dlBan2').onclick = install;
+  $('dlX').onclick = () => { $('dlBan').classList.add('hidden'); ls.set('msns_dlx', '1'); };
+  $('dlOk').onclick = () => $('dlM').classList.add('hidden');
+  $('dlM').onclick = e => { if (e.target === $('dlM')) $('dlM').classList.add('hidden'); };
+})();
+
+/* ---------- saran & kritik ---------- */
+(function(){
+  let rating = 0;
+  const stars = () => document.querySelectorAll('#fbStars button').forEach(b => b.classList.toggle('on', +b.dataset.r <= rating));
+  const open = () => { $('fbForm').classList.remove('hidden'); $('fbOk').classList.add('hidden'); $('fbM').classList.remove('hidden'); };
+  const close = () => $('fbM').classList.add('hidden');
+  $('fbOpen').onclick = open; $('fbBatal').onclick = close; $('fbTutup').onclick = close;
+  $('fbM').onclick = e => { if (e.target === $('fbM')) close(); };
+  $('fbStars').onclick = e => { const b = e.target.closest('[data-r]'); if (b) { rating = +b.dataset.r; stars(); } };
+  $('fbKirim').onclick = async () => {
+    const saran = $('fbSaran').value.trim(), kritik = $('fbKritik').value.trim();
+    if (!saran && !kritik) { toast('Tulis saran atau kritiknya dulu ya kak 🙏'); return; }
+    const b = $('fbKirim'); b.disabled = true; b.textContent = 'Mengirim…';
+    try {
+      await api('submitFeedback', { nama: $('fbNama').value.trim(), rating, saran, kritik });
+      $('fbSaran').value = ''; $('fbKritik').value = ''; rating = 0; stars();
+      $('fbForm').classList.add('hidden'); $('fbOk').classList.remove('hidden');
+    } catch (e) { toast(e.message); }
+    finally { b.disabled = false; b.textContent = 'Kirim 🚀'; }
+  };
+})();
 </script>
 </body>
 </html>
