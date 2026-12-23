@@ -2,7 +2,7 @@
   "id": "./",
   "name": "MSNS ANGKRINGAN Kasir",
   "short_name": "MSNS Kasir",
-  "description": "Kasir, stok & laporan pendapatan MSNS ANGKRINGAN",
+  "description": "Kasir, stok, pesanan online & laporan MSNS ANGKRINGAN",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
