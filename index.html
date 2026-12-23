@@ -63,6 +63,18 @@ select.input{color-scheme:dark}
 .seg button{padding:8px 16px;border-radius:9px;font-weight:600;color:var(--mut);font-size:13px}
 .seg button.active{background:var(--grad);color:#1a0d04}
 .seg button:disabled{opacity:.35;cursor:not-allowed}
+.hbar{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;flex-shrink:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hbar::-webkit-scrollbar{display:none}
+.hbar.hidden{display:none}
+.hcard{scroll-snap-align:start;flex:0 0 auto;min-width:108px;padding:10px 16px;border-radius:16px;text-align:left;background:linear-gradient(180deg,#2a1c12,#1a110b);border:1px solid var(--bd);transition:.15s;font-family:inherit;cursor:pointer}
+.hcard b{display:block;font-size:17px;font-weight:800;color:var(--txt);line-height:1.2}
+.hcard small{display:block;color:var(--mut);font-size:12px;font-weight:600;margin-top:2px}
+.hcard.active{background:var(--grad);border-color:transparent;box-shadow:0 6px 18px rgba(234,88,12,.35)}
+.hcard.active b,.hcard.active small{color:#1a0d04}
+.hsec{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;margin:6px 0 -2px}
+.hsec::after{content:"";flex:1;height:1px;background:var(--bd)}
+.hsec span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.swipehint{font-size:11px;color:var(--mut);margin:-4px 0 6px;font-weight:600}
 .chip{padding:8px 16px;border-radius:999px;background:var(--sf2);border:1px solid var(--bd);white-space:nowrap;font-weight:500;color:var(--mut);transition:.15s}
 .chip:hover{color:var(--txt);border-color:var(--bd2)}
 .chip.active{background:var(--grad);border-color:transparent;color:#1a0d04;font-weight:600}
@@ -457,6 +469,7 @@ table.tbl{width:100%;border-collapse:collapse}
       <div class="catalog">
         <div class="cat-tools"><input class="input search" id="q" placeholder="Cari menu…  (F2)"></div>
         <div class="chips" id="chips"></div>
+    <div class="hbar hidden" id="hbar"></div><div class="swipehint hidden" id="hhint">👉 Geser kartu harga, atau geser menu ke kiri/kanan</div>
         <div class="grid" id="grid"></div>
       </div>
       <aside class="cart" id="cart">
@@ -864,15 +877,51 @@ function renderChips(){
   const cats = [{ nama:'Semua', ikon:'✨' }, ...S.kategori];
   $('chips').innerHTML = cats.map(k => `<button class="chip${k.nama === S.cat ? ' active' : ''}" data-cat="${esc(k.nama)}">${esc(k.ikon)} ${esc(k.nama)}</button>`).join('');
 }
-$('chips').onclick = e => { const b = e.target.closest('[data-cat]'); if (b) { S.cat = b.dataset.cat; renderChips(); renderGrid(); } };
+$('chips').onclick = e => { const b = e.target.closest('[data-cat]'); if (b) { S.cat = b.dataset.cat; S.harga = 0; renderChips(); renderGrid(); } };
 $('q').oninput = e => { S.q = e.target.value; renderGrid(); };
 
 const inCart = id => S.cart.filter(c => c.id === id).reduce((s, c) => s + c.qty, 0);
+const ST = () => S;
+/* ===== Sub-kategori harga (kartu geser) ===== */
+const hargaLabel = h => (h >= 1000 && h % 1000 === 0) ? (h / 1000) + ' Ribu' : rp(h);
+function hargaList(list){ return [...new Set(list.map(m => m.harga))].sort((a, b) => a - b); }
+function renderHarga(list){
+  const el = $('hbar'), hint = $('hhint'), hs = hargaList(list);
+  const show = ST().cat !== 'Semua' && hs.length > 1;
+  el.classList.toggle('hidden', !show); if (hint) hint.classList.toggle('hidden', !show);
+  if (!show) { ST().harga = 0; el.innerHTML = ''; return; }
+  if (ST().harga && !hs.includes(ST().harga)) ST().harga = 0;
+  const cards = [{ h:0, n:list.length }, ...hs.map(h => ({ h, n:list.filter(m => m.harga === h).length }))];
+  el.innerHTML = cards.map(c => `<button class="hcard${c.h === ST().harga ? ' active' : ''}" data-h="${c.h}"><b>${c.h ? hargaLabel(c.h) : 'Semua'}</b><small>${c.n} menu</small></button>`).join('');
+  const a = el.querySelector('.active'); if (a) a.scrollIntoView({ block:'nearest', inline:'center', behavior:'smooth' });
+}
+function withHargaSections(list, card){
+  if (ST().cat === 'Semua' || ST().harga) return list.map(card).join('');
+  const hs = hargaList(list); if (hs.length < 2) return list.map(card).join('');
+  return hs.map(h => `<div class="hsec">💰 <span>Harga ${hargaLabel(h)}</span></div>` + list.filter(m => m.harga === h).map(card).join('')).join('');
+}
+$('hbar').onclick = e => { const b = e.target.closest('[data-h]'); if (b) { ST().harga = Number(b.dataset.h); renderGrid(); } };
+(function(){
+  let x0 = null, y0 = 0;
+  const g = $('grid');
+  g.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive:true });
+  g.addEventListener('touchend', e => {
+    if (x0 === null || $('hbar').classList.contains('hidden')) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const hs = [0, ...[...$('hbar').querySelectorAll('[data-h]')].slice(1).map(b => Number(b.dataset.h))];
+    const i = hs.indexOf(ST().harga), j = Math.min(hs.length - 1, Math.max(0, i + (dx < 0 ? 1 : -1)));
+    if (j !== i) { ST().harga = hs[j]; renderGrid(); }
+  }, { passive:true });
+})();
+
 function renderGrid(){
   const q = S.q.trim().toLowerCase();
-  const list = S.menu.filter(m => m.aktif && (S.cat === 'Semua' || m.kategori === S.cat) && (!q || m.nama.toLowerCase().includes(q)));
+  const all = S.menu.filter(m => m.aktif && (S.cat === 'Semua' || m.kategori === S.cat) && (!q || m.nama.toLowerCase().includes(q)));
+  renderHarga(all);
+  const list = S.harga ? all.filter(m => m.harga === S.harga) : all;
   if (!list.length) { $('grid').innerHTML = '<div class="empty">Menu tidak ditemukan</div>'; return; }
-  $('grid').innerHTML = list.map(m => {
+  $('grid').innerHTML = withHargaSections(list, m => {
     const n = inCart(m.id), off = m.stok <= 0;
     if (m.foto) return `<button class="item has-img${off ? ' off' : ''}" data-id="${esc(m.id)}" ${off ? 'disabled' : ''}>
       ${n ? `<span class="badge">${n}</span>` : ''}
@@ -884,7 +933,7 @@ function renderGrid(){
       <div class="emo">${iconFor(m)}</div>
       <div class="nm">${esc(m.nama)}</div><div class="pr">${rp(m.harga)}</div>
       <div class="st">${stokPill(m)}</div></button>`;
-  }).join('');
+  });
 }
 $('grid').onclick = e => { const b = e.target.closest('.item'); if (b && !b.disabled) addItem(b.dataset.id); };
 

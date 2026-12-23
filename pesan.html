@@ -33,6 +33,18 @@ header small{display:block;color:var(--mut);font-size:12px;font-weight:500}
 .meja{margin-left:auto;background:var(--grad);color:#1a0d04;font-weight:800;border-radius:12px;padding:6px 12px;font-size:13px;white-space:nowrap}
 .closed{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.4);color:var(--crit);border-radius:14px;padding:12px 14px;margin:6px 0 12px;font-weight:600;font-size:14px}
 .chips{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:10px 0;background:linear-gradient(180deg,var(--bg) 70%,transparent)}
+.hbar{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;flex-shrink:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hbar::-webkit-scrollbar{display:none}
+.hbar.hidden{display:none}
+.hcard{scroll-snap-align:start;flex:0 0 auto;min-width:108px;padding:10px 16px;border-radius:16px;text-align:left;background:linear-gradient(180deg,#2a1c12,#1a110b);border:1px solid var(--bd);transition:.15s;font-family:inherit;cursor:pointer}
+.hcard b{display:block;font-size:17px;font-weight:800;color:var(--txt);line-height:1.2}
+.hcard small{display:block;color:var(--mut);font-size:12px;font-weight:600;margin-top:2px}
+.hcard.active{background:var(--grad);border-color:transparent;box-shadow:0 6px 18px rgba(234,88,12,.35)}
+.hcard.active b,.hcard.active small{color:#1a0d04}
+.hsec{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;margin:6px 0 -2px}
+.hsec::after{content:"";flex:1;height:1px;background:var(--bd)}
+.hsec span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.swipehint{font-size:11px;color:var(--mut);margin:-4px 0 6px;font-weight:600}
 .chip{padding:8px 16px;border-radius:999px;background:var(--sf2);border:1px solid var(--bd);white-space:nowrap;font-weight:600;color:var(--mut);font-size:14px}
 .chip.active{background:var(--grad);border-color:transparent;color:#1a0d04}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;padding-top:4px}
@@ -126,6 +138,7 @@ textarea.input{resize:vertical;min-height:64px}
   <!-- MENU -->
   <div id="vMenu">
     <div class="chips" id="chips"></div>
+    <div class="hbar hidden" id="hbar"></div><div class="swipehint hidden" id="hhint">👉 Geser kartu harga, atau geser menu ke kiri/kanan</div>
     <div class="grid" id="grid"><div class="spin"></div></div>
   </div>
 
@@ -218,11 +231,47 @@ function renderChips(){
   const cats = [{ nama:'Semua', ikon:'✨' }, ...P.data.kategori.filter(k => P.data.menu.some(m => m.kategori === k.nama))];
   $('chips').innerHTML = cats.map(k => `<button class="chip${k.nama === P.cat ? ' active' : ''}" data-cat="${esc(k.nama)}">${esc(k.ikon)} ${esc(k.nama)}</button>`).join('');
 }
-$('chips').onclick = e => { const b = e.target.closest('[data-cat]'); if (b) { P.cat = b.dataset.cat; renderChips(); renderGrid(); } };
+$('chips').onclick = e => { const b = e.target.closest('[data-cat]'); if (b) { P.cat = b.dataset.cat; P.harga = 0; renderChips(); renderGrid(); } };
+const ST = () => P;
+/* ===== Sub-kategori harga (kartu geser) ===== */
+const hargaLabel = h => (h >= 1000 && h % 1000 === 0) ? (h / 1000) + ' Ribu' : rp(h);
+function hargaList(list){ return [...new Set(list.map(m => m.harga))].sort((a, b) => a - b); }
+function renderHarga(list){
+  const el = $('hbar'), hint = $('hhint'), hs = hargaList(list);
+  const show = ST().cat !== 'Semua' && hs.length > 1;
+  el.classList.toggle('hidden', !show); if (hint) hint.classList.toggle('hidden', !show);
+  if (!show) { ST().harga = 0; el.innerHTML = ''; return; }
+  if (ST().harga && !hs.includes(ST().harga)) ST().harga = 0;
+  const cards = [{ h:0, n:list.length }, ...hs.map(h => ({ h, n:list.filter(m => m.harga === h).length }))];
+  el.innerHTML = cards.map(c => `<button class="hcard${c.h === ST().harga ? ' active' : ''}" data-h="${c.h}"><b>${c.h ? hargaLabel(c.h) : 'Semua'}</b><small>${c.n} menu</small></button>`).join('');
+  const a = el.querySelector('.active'); if (a) a.scrollIntoView({ block:'nearest', inline:'center', behavior:'smooth' });
+}
+function withHargaSections(list, card){
+  if (ST().cat === 'Semua' || ST().harga) return list.map(card).join('');
+  const hs = hargaList(list); if (hs.length < 2) return list.map(card).join('');
+  return hs.map(h => `<div class="hsec">💰 <span>Harga ${hargaLabel(h)}</span></div>` + list.filter(m => m.harga === h).map(card).join('')).join('');
+}
+$('hbar').onclick = e => { const b = e.target.closest('[data-h]'); if (b) { ST().harga = Number(b.dataset.h); renderGrid(); } };
+(function(){
+  let x0 = null, y0 = 0;
+  const g = $('grid');
+  g.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive:true });
+  g.addEventListener('touchend', e => {
+    if (x0 === null || $('hbar').classList.contains('hidden')) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const hs = [0, ...[...$('hbar').querySelectorAll('[data-h]')].slice(1).map(b => Number(b.dataset.h))];
+    const i = hs.indexOf(ST().harga), j = Math.min(hs.length - 1, Math.max(0, i + (dx < 0 ? 1 : -1)));
+    if (j !== i) { ST().harga = hs[j]; renderGrid(); }
+  }, { passive:true });
+})();
+
 function renderGrid(){
-  const list = P.data.menu.filter(m => P.cat === 'Semua' || m.kategori === P.cat);
+  const all = P.data.menu.filter(m => P.cat === 'Semua' || m.kategori === P.cat);
+  renderHarga(all);
+  const list = P.harga ? all.filter(m => m.harga === P.harga) : all;
   if (!list.length) { $('grid').innerHTML = '<div class="empty">Menu belum tersedia</div>'; return; }
-  $('grid').innerHTML = list.map(m => {
+  $('grid').innerHTML = withHargaSections(list, m => {
     const q = P.cart[m.id] || 0;
     const pic = m.foto ? `<div class="pic" style="background-image:url('${esc(m.foto)}')">` : `<div class="pic"><div class="emo">${iconFor(m.kategori)}</div>`;
     const tag = m.habis ? '<span class="tag crit">Habis</span>' : (m.sisa ? `<span class="tag">Sisa ${m.sisa}</span>` : '');
@@ -231,7 +280,7 @@ function renderGrid(){
       : `<button class="addbtn" data-inc="${esc(m.id)}">+ Tambah</button>`;
     return `<div class="card${q ? ' sel' : ''}${m.habis ? ' off' : ''}">${pic}${tag}</div>
       <div class="body"><div class="nm">${esc(m.nama)}</div><div class="pr">${rp(m.harga)}</div><div class="add">${ctl}</div></div></div>`;
-  }).join('');
+  });
 }
 function change(id, d){
   const m = P.data.menu.find(x => x.id === id); if (!m || m.habis) return;

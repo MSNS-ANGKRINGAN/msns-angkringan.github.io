@@ -1,6 +1,6 @@
 // Service worker: tampilan & gambar disimpan di HP agar aplikasi terbuka instan.
 // Data (menu, stok, transaksi) tetap selalu diambil dari Google Sheets.
-const CACHE = 'msns-v7';
+const CACHE = 'msns-v8';
 const SHELL = ['./', './index.html', './pesan.html', './download.html', './config.js', './manifest.json',
   './logo.png', './icon-192.png', './favicon.png', './qr-pesan.png', './qris.jpg',
   './poppins-latin-400-normal.woff2', './poppins-latin-500-normal.woff2', './poppins-latin-600-normal.woff2',
