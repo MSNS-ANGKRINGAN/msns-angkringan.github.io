@@ -338,8 +338,11 @@ table.tbl{width:100%;border-collapse:collapse}
 .on-tot{font-size:17px;color:var(--gold)}
 .on-act{display:flex;gap:6px}
 .on-act .btn{padding:9px 12px;font-size:13px}
-.qrbox{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.qrbox img{width:120px;height:120px;border-radius:12px;background:#fff;padding:6px}
+.qrbox{display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center}
+.qrbox img{width:100%;max-width:300px;aspect-ratio:1;height:auto;border-radius:18px;background:#fff;padding:12px;cursor:zoom-in;box-shadow:0 0 0 4px #f59e0b,0 0 40px rgba(245,158,11,.35)}
+.qrbox .qbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+#mQr .mbox{width:min(560px,100%);text-align:center}
+#mQr img{width:100%;max-width:480px;background:#fff;border-radius:20px;padding:16px;margin:8px auto 12px;display:block}
 /* ---------- kunci kasir ---------- */
 #setup{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 30%,#2a1208,#0b0705 60%,#000)}
 #setup .box{width:min(400px,100%);text-align:center}
@@ -555,8 +558,9 @@ table.tbl{width:100%;border-collapse:collapse}
           <div class="on-col"><h3>🛵 Diantar / siap <b id="onCntAntar">0</b></h3><div id="onAntar"></div></div>
           <div class="on-col"><h3>✓ Selesai hari ini</h3><div id="onDone"></div>
             <div class="card" style="margin-top:6px"><h3>QR pesan sendiri</h3>
-              <div class="qrbox"><img src="qr-pesan.png" alt="QR"><div><p class="muted" style="font-size:13px;line-height:1.5">Pelanggan scan QR ini untuk pesan di meja atau dari rumah, bayar QRIS/transfer, lalu pesanan masuk ke sini.</p>
-              <a class="btn btn-ghost btn-sm" href="poster-qr-pesan.png" download style="margin-top:8px;text-decoration:none;color:var(--txt)">⬇️ Unduh poster QR</a></div></div></div>
+              <div class="qrbox"><img src="qr-pesan-besar.png" alt="QR pesan" id="qrOpen" title="Ketuk untuk memperbesar"><div><p class="muted" style="font-size:13px;line-height:1.5">Pelanggan scan QR ini untuk pesan di meja atau dari rumah, bayar QRIS/transfer, lalu pesanan masuk ke sini. Ketuk QR untuk memperbesar.</p>
+              <div class="qbtns"><a class="btn btn-pri btn-sm" href="poster-cara-pesan.jpg" download="Poster-Cara-Pesan-MSNS.jpg" style="text-decoration:none">⬇️ Unduh poster + tutorial</a>
+              <a class="btn btn-ghost btn-sm" href="poster-cara-pesan.pdf" download="Poster-Cara-Pesan-MSNS.pdf" style="text-decoration:none;color:var(--txt)">🖨️ PDF untuk cetak A4</a></div></div></div></div>
           </div>
         </div>
       </div>
@@ -750,6 +754,15 @@ table.tbl{width:100%;border-collapse:collapse}
   </div>
 </div>
 
+<div class="modal hidden" id="mQr">
+  <div class="mbox">
+    <h3>📷 Scan untuk pesan</h3>
+    <div class="hint" style="margin:4px 0 0">Buka kamera HP / Google Lens, arahkan ke QR, lalu ketuk link yang muncul.</div>
+    <img src="qr-pesan-besar.png" alt="QR pesan">
+    <div class="mact"><button class="btn btn-ghost" data-close="mQr">Tutup</button><a class="btn btn-pri" href="poster-cara-pesan.jpg" download="Poster-Cara-Pesan-MSNS.jpg" style="text-decoration:none">⬇️ Unduh poster</a></div>
+  </div>
+</div>
+
 <div class="modal hidden" id="mProof">
   <div class="mbox">
     <h3 id="proofTitle">Bukti pembayaran</h3>
@@ -859,6 +872,7 @@ let tt; function toast(m){ const t = $('toast'); t.textContent = m; t.classList.
 function openM(id){ $(id).classList.remove('hidden'); }
 function closeM(id){ $(id).classList.add('hidden'); }
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeM(b.dataset.close));
+document.addEventListener('click', e => { if (e.target.id === 'qrOpen') openM('mQr'); });
 
 // tanggal (UTC murni agar tidak geser zona waktu)
 const ymdMs = s => Date.UTC(+s.slice(0,4), +s.slice(5,7)-1, +s.slice(8,10));
@@ -1318,8 +1332,10 @@ function rcLines(r){
   if (s.telepon) L.push({ t:s.telepon, c:1 });
   L.push(hr);
   if (r.pembeli) L.push({ t:String(r.pembeli).toUpperCase(), c:1, b:1, big:1 });
+  if (r.hp) L.push({ t:'HP: ' + r.hp, c:1, b:1 });
+  if (r.alamat) L.push({ t:'Alamat: ' + r.alamat, c:1 });
   if (r.sambal) L.push({ t:'SAMBAL: ' + String(r.sambal).toUpperCase(), c:1, b:1 });
-  if (r.pembeli || r.sambal) L.push(hr);
+  if (r.pembeli || r.sambal || r.hp || r.alamat) L.push(hr);
   L.push({ t:pad('No', r.invoice) }, { t:pad('Tanggal', r.tanggal + ' ' + String(r.jam).slice(0, 5)) }, { t:pad('Kasir', r.kasir) });
   if (r.catatan) L.push({ t:'Catatan: ' + r.catatan });
   L.push(hr);
@@ -1442,8 +1458,10 @@ function receiptHTML(r){
   if (s.telepon) h += `<div class="c">${esc(s.telepon)}</div>`;
   h += '<hr>';
   if (r.pembeli) h += `<div class="c b" style="font-size:20px;line-height:1.2;margin:4px 0">${esc(String(r.pembeli).toUpperCase())}</div>`;
+  if (r.hp) h += `<div class="c b" style="font-size:13px">HP: ${esc(r.hp)}</div>`;
+  if (r.alamat) h += `<div class="c" style="font-size:12px;line-height:1.35;margin:2px 0">Alamat: ${esc(r.alamat)}</div>`;
   if (r.sambal) h += `<div class="c b" style="font-size:13px">SAMBAL: ${esc(String(r.sambal).toUpperCase())}</div>`;
-  if (r.pembeli || r.sambal) h += '<hr>';
+  if (r.pembeli || r.sambal || r.hp || r.alamat) h += '<hr>';
   h += ln('No', esc(r.invoice)) + ln('Tanggal', esc(r.tanggal + ' ' + String(r.jam).slice(0, 5))) + ln('Kasir', esc(r.kasir));
   if (r.catatan) h += ln('Catatan', esc(r.catatan));
   h += '<hr>';
@@ -1593,7 +1611,7 @@ document.addEventListener('click', async e => {
   const o = ON.aktif.find(x => x.id === b.dataset.id); if (!o) return;
   const a = b.dataset.on;
   if (a === 'bukti') { openProof(o); return; }
-  if (a === 'struk') { const t = (await run('getOrderHistory', S.token, o.tanggal, S.today).catch(() => ({ transaksi:[] }))).transaksi.find(x => x.invoice === o.invoice); if (t) showReceipt(t, true); else toast('Struk belum ditemukan'); return; }
+  if (a === 'struk') { const t = (await run('getOrderHistory', S.token, o.tanggal, S.today).catch(() => ({ transaksi:[] }))).transaksi.find(x => x.invoice === o.invoice); if (t) showReceipt(Object.assign({}, t, { hp: t.hp || o.hp || '', alamat: t.alamat || o.alamat || '' }), true); else toast('Struk belum ditemukan'); return; }
   let status = { antar:'DIANTAR', siap:'SIAP', selesai:'SELESAI', tolak:'DITOLAK' }[a], alasan = '';
   // langsung buka WhatsApp pembeli dengan pesan siap kirim (dibuka saat tombol diklik agar tidak diblokir browser)
   if (o.hp && status !== 'DITOLAK') window.open(waLink(o, status), '_blank');
@@ -1672,6 +1690,8 @@ function rwOpen(inv){
       ${t.diskon ? row('Diskon', '-' + rp(t.diskon)) : ''}${t.service ? row('Service', rp(t.service)) : ''}${t.pajak ? row('Pajak', rp(t.pajak)) : ''}${t.ongkir ? row('🛵 Ongkir kurir', rp(t.ongkir)) : ''}
       ${row('Total', rp(t.total), 'total')}
       ${row('Dibayar (' + esc(t.metode) + ')', rp(t.dibayar))}${t.metode === 'Tunai' ? row('Kembalian', rp(t.kembalian)) : ''}
+      ${t.hp ? `<div class="row"><span>📞 No. HP</span><span>${esc(t.hp)}</span></div>` : ''}
+      ${t.alamat ? `<div class="row"><span>📍 Alamat</span><span style="text-align:right;max-width:70%">${esc(t.alamat)}</span></div>` : ''}
       ${t.sambal ? `<div class="row"><span>Sambal</span><span style="color:var(--gold);font-weight:700">${esc(t.sambal)}</span></div>` : ''}
       ${t.catatan ? `<div class="row"><span>Catatan</span><span>${esc(t.catatan)}</span></div>` : ''}
     </div>`;
