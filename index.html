@@ -15,9 +15,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MSNS Kasir">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:"Poppins";font-weight:400;font-display:swap;src:url(fonts/poppins-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Poppins";font-weight:500;font-display:swap;src:url(fonts/poppins-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Poppins";font-weight:600;font-display:swap;src:url(fonts/poppins-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Poppins";font-weight:700;font-display:swap;src:url(fonts/poppins-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Poppins";font-weight:800;font-display:swap;src:url(fonts/poppins-latin-800-normal.woff2) format("woff2")}
 :root{
   --bg:#0b0705;--sf:#150e0a;--sf2:#1d140e;--sf3:#291c13;--bd:#3a2819;--bd2:#4d3522;
   --txt:#fbf1e1;--mut:#a8957f;--pri:#f59e0b;--pri2:#ea580c;--gold:#fcd34d;
@@ -289,6 +293,16 @@ table.tbl{width:100%;border-collapse:collapse}
 #setup p{color:var(--mut);font-size:14px;margin-bottom:12px;line-height:1.5}
 @media (max-width:1300px){ .on-cols{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:760px){ .on-cols{grid-template-columns:1fr} }
+/* ---------- kecepatan ---------- */
+#topbar{position:fixed;left:0;top:0;height:3px;width:0;background:linear-gradient(90deg,#f59e0b,#fcd34d);z-index:120;transition:width .3s,opacity .3s;opacity:0;box-shadow:0 0 10px rgba(245,158,11,.8)}
+#topbar.on{opacity:1;width:85%;transition:width 6s cubic-bezier(.1,.7,.2,1)}
+#topbar.done{opacity:0;width:100%;transition:width .2s,opacity .4s .2s}
+.sync{font-size:12px;font-weight:700;border-radius:999px;padding:6px 12px;white-space:nowrap}
+.sync.wait{background:rgba(245,158,11,.14);color:var(--gold)}
+.sync.off{background:rgba(248,113,113,.14);color:var(--crit)}
+.autop{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut);margin:-2px 0 12px;cursor:pointer;user-select:none}
+.autop input{width:18px;height:18px;accent-color:#f59e0b}
+.pend{border-style:dashed!important;opacity:.9}
 /* ---------- modal ---------- */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:70;padding:16px;backdrop-filter:blur(4px)}
 .mbox{background:linear-gradient(180deg,#1f150e,#140d09);border:1px solid var(--bd);border-radius:20px;width:min(460px,100%);max-height:92vh;overflow:auto;padding:22px;box-shadow:0 30px 70px rgba(0,0,0,.6)}
@@ -432,6 +446,7 @@ table.tbl{width:100%;border-collapse:collapse}
       <img class="top-logo logo-img" alt="">
       <h1 id="pgTitle">Kasir<small id="pgSub"></small></h1>
       <div class="top-kpi">
+        <span class="sync hidden" id="sync"></span>
         <div class="kchip">Omzet hari ini<b id="kOmzet">Rp0</b></div>
         <div class="kchip">Transaksi<b id="kTrx">0</b></div>
       </div>
@@ -646,6 +661,7 @@ table.tbl{width:100%;border-collapse:collapse}
       <button class="btn btn-ghost" data-print="paper">📄 Cetak</button>
     </div>
     <div class="pnote" id="rNote"></div>
+    <label class="autop"><input type="checkbox" id="autoPrint"> Cetak otomatis ke printer Bluetooth setiap transaksi</label>
     <div class="mact"><button class="btn btn-ghost" id="rNew">Transaksi baru</button></div>
   </div>
 </div>
@@ -653,6 +669,7 @@ table.tbl{width:100%;border-collapse:collapse}
 <div id="print-area"></div>
 <div id="toast"></div>
 <div id="loading" class="hidden"><div class="spin"></div></div>
+<div id="topbar"></div>
 
 <script src="config.js"></script>
 <script>
@@ -789,9 +806,23 @@ function firstRender(){
   renderChips(); renderCart();
   go('kasir', true);
   startOnlinePolling();
+  renderSync(); setKpi(); processOutbox();
+  setInterval(() => { if (!document.hidden) refreshMenu(); }, 60000);
 }
 
-function setKpi(r){ if (!r) return; $('kOmzet').textContent = rp(r.omzet); $('kTrx').textContent = r.jumlah; }
+function setKpi(r){
+  if (r) S.kpiSrv = r;
+  const base = S.kpiSrv || { omzet:0, jumlah:0 }, pend = obGet();
+  $('kOmzet').textContent = rp(base.omzet + pend.reduce((a, x) => a + (x.r.tanggal === S.today ? x.r.total : 0), 0));
+  $('kTrx').textContent = base.jumlah + pend.filter(x => x.r.tanggal === S.today).length;
+}
+// progress tipis di atas (pengganti layar loading)
+let busyN = 0;
+function busy(on){
+  busyN = Math.max(0, busyN + (on ? 1 : -1));
+  const b = $('topbar');
+  if (busyN) { b.className = ''; void b.offsetWidth; b.className = 'on'; } else b.className = 'done';
+}
 
 /* ---------- navigasi ---------- */
 function renderNav(){
@@ -811,7 +842,7 @@ function go(page, first){
   $('pgTitle').firstChild.textContent = p.label;
   $('pgSub').textContent = p.sub;
   $('fab').style.display = page === 'kasir' ? '' : 'none';
-  if (page === 'kasir' && !first) refreshMenu();
+  if (page === 'kasir' && !first && Date.now() - (S.menuAt || 0) > 30000) refreshMenu();
   if (page === 'stok') { refreshMenu(); renderStok(); }
   if (page === 'income') loadIncome();
   if (page === 'srep') { syncSrInputs(); loadSrep(); }
@@ -820,7 +851,10 @@ function go(page, first){
 }
 async function refreshMenu(){
   try {
-    S.menu = await run('getMenu', S.token); renderGrid(); if (S.page === 'stok') renderStok();
+    const m = await run('getMenu', S.token); S.menuAt = Date.now();
+    // stok yang sudah terjual tapi belum tersimpan tetap dikurangi
+    obGet().forEach(x => x.p.items.forEach(i => { const mm = m.find(y => y.id === i.id); if (mm) mm.stok = Math.max(0, mm.stok - i.qty); }));
+    S.menu = m; renderGrid(); if (S.page === 'stok') renderStok();
     try { const c = JSON.parse(localStorage.getItem('msns_init') || 'null'); if (c) { c.menu = S.menu; localStorage.setItem('msns_init', JSON.stringify(c)); } } catch (e) {}
   } catch (e) {}
 }
@@ -962,24 +996,73 @@ $('pMethods').onclick = e => { const b = e.target.closest('[data-m]'); if (b) { 
 $('pQuick').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { $('pPaid').value = num(+b.dataset.v); updChange(); } };
 $('pPaid').oninput = () => { const v = paidVal(); $('pPaid').value = v ? num(v) : ''; updChange(); };
 $('pPaid').onkeydown = e => { if (e.key === 'Enter' && !$('pOk').disabled) $('pOk').click(); };
-$('pOk').onclick = async () => {
-  $('pOk').disabled = true; $('pErr').textContent = ''; loading(true);
-  try {
-    const r = await run('saveTransaction', S.token, {
-      items: S.cart.map(c => ({ id:c.id, qty:c.qty, catatan:c.catatan })),
-      diskonTipe: $('dTipe').value, diskonNilai: Number($('dNilai').value) || 0,
-      metode: S.metode, dibayar: S.metode === 'Tunai' ? paidVal() : 0, catatan: $('pNote').value, pembeli: $('buyer').value.trim(), sambal: S.sambal, onlineId: S.onlineId
-    });
-    Object.keys(r.stokBaru).forEach(id => { const m = S.menu.find(x => x.id === id); if (m) m.stok = r.stokBaru[id]; });
-    setKpi(r.ringkasan); closeM('mPay');
-    if (S.onlineId) pollOnline(true);
-    S.cart = []; $('dNilai').value = ''; $('buyer').value = ''; S.sambal = ''; S.onlineId = ''; renderSambal(); renderCart(); $('cart').classList.remove('open');
-    showReceipt(r, false);
-  } catch (e) {
-    $('pErr').textContent = e.message;
-    if (/Stok/.test(e.message)) refreshMenu();
-  } finally { loading(false); updChange(); }
+// ---- bayar: struk langsung tampil, penyimpanan ke Google berjalan di belakang layar
+const JKT = d => { const f = new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Jakarta', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23' }).formatToParts(d); const g = k => f.find(x => x.type === k).value; return { tgl:`${g('year')}-${g('month')}-${g('day')}`, jam:`${g('hour')}:${g('minute')}:${g('second')}` }; };
+function newInv(tgl){ const r = (Date.now() % 1679616).toString(36).toUpperCase().padStart(4, '0') + Math.floor(Math.random() * 1296).toString(36).toUpperCase().padStart(2, '0'); return 'INV-' + tgl.replace(/-/g, '') + '-' + r; }
+$('pOk').onclick = () => {
+  if (!S.cart.length) return;
+  const t = totals(), now = new Date(), w = JKT(now), inv = newInv(w.tgl);
+  const paid = S.metode === 'Tunai' ? paidVal() : t.tot;
+  const r = {
+    invoice: inv, tanggal: w.tgl, jam: w.jam, kasir: (S.user && S.user.nama) || 'Kasir',
+    items: S.cart.map(c => ({ id:c.id, nama:c.nama, harga:c.harga, qty:c.qty, subtotal:c.harga * c.qty, catatan:c.catatan })),
+    subtotal: t.sub, diskon: t.disc, service: t.svc, pajak: t.tax, total: t.tot, metode: S.metode, dibayar: paid, kembalian: paid - t.tot,
+    catatan: $('pNote').value.trim(), pembeli: $('buyer').value.trim(), sambal: S.sambal, status: 'SELESAI', pending: true
+  };
+  const p = { inv, waktu: now.getTime(), optimistic: true, items: S.cart.map(c => ({ id:c.id, qty:c.qty, catatan:c.catatan })),
+    diskonTipe: $('dTipe').value, diskonNilai: Number($('dNilai').value) || 0, metode: S.metode, dibayar: S.metode === 'Tunai' ? paid : 0,
+    catatan: r.catatan, pembeli: r.pembeli, sambal: r.sambal, onlineId: S.onlineId };
+  // stok di layar langsung berkurang
+  S.cart.forEach(c => { const m = S.menu.find(x => x.id === c.id); if (m) m.stok = Math.max(0, m.stok - c.qty); });
+  obSet([...obGet(), { p, r, at: Date.now() }]);
+  closeM('mPay');
+  S.cart = []; $('dNilai').value = ''; $('buyer').value = ''; S.sambal = ''; S.onlineId = ''; renderSambal(); renderCart(); $('cart').classList.remove('open');
+  setKpi();
+  showReceipt(r, false);
+  if (autoPrintOn() && BT.ch && BT.device && BT.device.gatt.connected) printBT();
+  processOutbox();
 };
+
+// ---- antrean simpan (tetap aman walau sinyal putus / aplikasi ditutup)
+function obGet(){ try { return JSON.parse(localStorage.getItem('msns_outbox') || '[]'); } catch (e) { return []; } }
+function obSet(a){ try { localStorage.setItem('msns_outbox', JSON.stringify(a)); } catch (e) {} renderSync(); }
+let obBusy = false, obOffline = false;
+function renderSync(){
+  const n = obGet().length, el = $('sync');
+  if (!n) { el.className = 'sync hidden'; return; }
+  el.className = 'sync ' + (obOffline ? 'off' : 'wait');
+  el.textContent = obOffline ? `📴 ${n} transaksi menunggu sinyal` : `⏳ Menyimpan ${n} transaksi…`;
+}
+async function processOutbox(){
+  if (obBusy) return;
+  obBusy = true;
+  try {
+    for (;;) {
+      const q = obGet(); if (!q.length) break;
+      const it = q[0];
+      try {
+        const res = await run('saveTransaction', S.token, it.p);
+        obOffline = false;
+        obSet(obGet().filter(x => x.p.inv !== it.p.inv));
+        if (res && res.stokBaru) Object.keys(res.stokBaru).forEach(id => { const m = S.menu.find(x => x.id === id); if (m) { const pend = obGet().reduce((a, x) => a + x.p.items.filter(i => i.id === id).reduce((b, i) => b + i.qty, 0), 0); m.stok = Math.max(0, res.stokBaru[id] - pend); } });
+        setKpi(res && res.ringkasan);
+        if (S.page === 'kasir') renderGrid();
+        if (it.p.onlineId) pollOnline(true);
+      } catch (e) {
+        if (/koneksi|merespon|diaktifkan|Failed to fetch|NetworkError|Load failed|terkunci|timeout|Lock/i.test(e.message)) { obOffline = /koneksi|Failed|Network|Load failed/i.test(e.message); renderSync(); break; }
+        // ditolak server (mis. data tidak valid): simpan catatannya agar tidak hilang
+        try { const f = JSON.parse(localStorage.getItem('msns_failed') || '[]'); f.push({ ...it, err: e.message }); localStorage.setItem('msns_failed', JSON.stringify(f)); } catch (x) {}
+        obSet(obGet().filter(x => x.p.inv !== it.p.inv));
+        toast('⚠️ ' + it.p.inv + ' gagal disimpan: ' + e.message);
+      }
+    }
+  } finally { obBusy = false; renderSync(); }
+}
+setInterval(processOutbox, 6000);
+window.addEventListener('online', () => { obOffline = false; processOutbox(); });
+const autoPrintOn = () => { try { return localStorage.getItem('msns_autoprint') === '1'; } catch (e) { return false; } };
+$('autoPrint').checked = autoPrintOn();
+$('autoPrint').onchange = e => { try { localStorage.setItem('msns_autoprint', e.target.checked ? '1' : '0'); } catch (x) {} if (e.target.checked && !(BT.ch && BT.device && BT.device.gatt.connected)) toast('Tekan "Cetak Bluetooth" sekali untuk menyambungkan printer'); };
 
 /* ---------- cetak thermal ---------- */
 const IS_ANDROID = /Android/i.test(navigator.userAgent);
@@ -1307,15 +1390,21 @@ $('rwQuick').onclick = e => {
 };
 $('rwDate').onchange = e => { if (!e.target.value) return; S.rw.from = S.rw.to = e.target.value; S.rw.quick = ''; syncRw(); loadRw(); };
 $('rwQ').oninput = e => { S.rw.q = e.target.value; renderRw(); };
+const PC = {}; // cache halaman (tampil instan, diperbarui di belakang layar)
 async function loadRw(){
-  $('rwItems').innerHTML = '<div class="empty">Memuat riwayat…</div>';
-  try { const r = await run('getOrderHistory', S.token, S.rw.from, S.rw.to); S.rw.list = r.transaksi; renderRw(); }
-  catch (e) { $('rwItems').innerHTML = `<div class="empty">Gagal memuat: ${esc(e.message)}</div>`; }
+  const key = S.rw.from + '|' + S.rw.to;
+  if (PC['rw' + key]) { S.rw.list = PC['rw' + key]; renderRw(); } else $('rwItems').innerHTML = '<div class="empty">Memuat riwayat…</div>';
+  busy(true);
+  try { const r = await run('getOrderHistory', S.token, S.rw.from, S.rw.to); PC['rw' + key] = r.transaksi; if (key === S.rw.from + '|' + S.rw.to) { S.rw.list = r.transaksi; renderRw(); } }
+  catch (e) { if (!PC['rw' + key]) { S.rw.list = []; renderRw(); toast('Riwayat belum bisa dimuat: ' + e.message); } }
+  finally { busy(false); }
 }
 const itemsText = t => t.items.map(i => `${i.nama} ×${i.qty}`).join(', ');
 function renderRw(){
   const q = S.rw.q.trim().toLowerCase();
-  const list = S.rw.list.filter(t => !q || t.invoice.toLowerCase().includes(q) || (t.pembeli || '').toLowerCase().includes(q) || itemsText(t).toLowerCase().includes(q));
+  const have = new Set(S.rw.list.map(t => t.invoice));
+  const pend = obGet().map(x => x.r).filter(r => !have.has(r.invoice) && r.tanggal >= S.rw.from && r.tanggal <= S.rw.to).reverse();
+  const list = [...pend, ...S.rw.list].filter(t => !q || t.invoice.toLowerCase().includes(q) || (t.pembeli || '').toLowerCase().includes(q) || itemsText(t).toLowerCase().includes(q));
   const omzet = list.reduce((s, t) => s + (t.status === 'SELESAI' ? t.total : 0), 0);
   const rangeTxt = S.rw.from === S.rw.to ? fDate(S.rw.from, { weekday:'long', day:'numeric', month:'long' })
     : fDate(S.rw.from, { day:'numeric', month:'short' }) + ' – ' + fDate(S.rw.to, { day:'numeric', month:'short' });
@@ -1324,16 +1413,16 @@ function renderRw(){
   let h = '', day = '';
   list.forEach(t => {
     if (S.rw.from !== S.rw.to && t.tanggal !== day) { day = t.tanggal; h += `<div class="rw-day">${esc(fDate(day, { weekday:'long', day:'numeric', month:'long' }))}</div>`; }
-    h += `<button class="ocard" data-inv="${esc(t.invoice)}">
+    h += `<button class="ocard${t.pending ? ' pend' : ''}" data-inv="${esc(t.invoice)}">
       <div style="min-width:0"><div class="inv">${esc(String(t.jam).slice(0, 5))}${t.pembeli ? `<span class="who">👤 ${esc(t.pembeli)}</span>` : ''}<small>${esc(t.invoice)}</small></div><div class="its">${esc(itemsText(t)) || '—'}</div></div>
-      <div class="tot">${rp(t.total)}<div><span class="pill mut">${esc(t.metode)}</span></div></div>
+      <div class="tot">${rp(t.total)}<div><span class="pill ${t.pending ? 'warn' : 'mut'}">${t.pending ? '⏳ menyimpan' : esc(t.metode)}</span></div></div>
       <div class="chev">›</div></button>`;
   });
   $('rwItems').innerHTML = h;
 }
 $('rwItems').onclick = e => { const b = e.target.closest('[data-inv]'); if (b) rwOpen(b.dataset.inv); };
 function rwOpen(inv){
-  const t = S.rw.list.find(x => x.invoice === inv); if (!t) return;
+  const t = S.rw.list.find(x => x.invoice === inv) || (obGet().find(x => x.r.invoice === inv) || {}).r; if (!t) return;
   S.last = t; prepShare(t);
   const row = (a, b, cls) => `<div class="row ${cls || ''}"><span>${a}</span><span class="num">${b}</span></div>`;
   $('rwBody').innerHTML = `
@@ -1464,9 +1553,11 @@ function incLabel(){
 async function loadIncome(){
   document.querySelectorAll('#inPer button').forEach(b => b.classList.toggle('active', b.dataset.p === S.inc.periode));
   $('inDate').value = S.inc.ref;
-  loading(true);
-  try { renderIncome(await run('getIncomeReport', S.token, S.inc.periode, S.inc.ref)); }
-  catch (e) { toast(e.message); } finally { loading(false); }
+  const key = 'in' + S.inc.periode + S.inc.ref;
+  if (PC[key]) renderIncome(PC[key]); else if (!$('inKpi').innerHTML) loading(true);
+  busy(true);
+  try { const r = await run('getIncomeReport', S.token, S.inc.periode, S.inc.ref); PC[key] = r; if (key === 'in' + S.inc.periode + S.inc.ref) renderIncome(r); }
+  catch (e) { toast(e.message); } finally { loading(false); busy(false); }
 }
 function renderIncome(r){
   const k = r.kpi, per = r.periode;
@@ -1526,9 +1617,11 @@ $('srQuick').onclick = e => {
 };
 $('srGo').onclick = () => { S.sr.from = $('srFrom').value || S.today; S.sr.to = $('srTo').value || S.today; S.sr.quick = ''; syncSrInputs(); loadSrep(); };
 async function loadSrep(){
-  loading(true);
-  try { renderSrep(await run('getStockReport', S.token, S.sr.from, S.sr.to)); }
-  catch (e) { toast(e.message); } finally { loading(false); }
+  const key = 'sr' + S.sr.from + S.sr.to;
+  if (PC[key]) renderSrep(PC[key]); else if (!$('srKpi').innerHTML) loading(true);
+  busy(true);
+  try { const r = await run('getStockReport', S.token, S.sr.from, S.sr.to); PC[key] = r; if (key === 'sr' + S.sr.from + S.sr.to) renderSrep(r); }
+  catch (e) { toast(e.message); } finally { loading(false); busy(false); }
 }
 const TIPE = { MASUK:'Masuk', PENJUALAN:'Terjual', KELUAR:'Keluar', OPNAME:'Opname' };
 function renderSrep(r){
